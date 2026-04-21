@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings | Admin</title>
+  <link rel="stylesheet" href="../css/admin.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-shell">
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <div class="badge"><i class="fas fa-shield-halved"></i></div>
+        <div>QuizMaster Admin</div>
+      </div>
+
+      <ul class="admin-nav">
+        <li><a class="admin-link" href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+        <li><a class="admin-link" href="students.html"><i class="fas fa-user-graduate"></i> Students</a></li>
+        <li><a class="admin-link" href="manage-quizzes.html"><i class="fas fa-file-invoice"></i> Quizzes</a></li>
+        <li><a class="admin-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Results</a></li>
+        <li><a class="admin-link" href="monitoring.html"><i class="fas fa-triangle-exclamation"></i> Monitoring</a></li>
+        <li><a class="admin-link" href="announcements.html"><i class="fas fa-bullhorn"></i> Announcements</a></li>
+        <li><a class="admin-link" href="settings.html"><i class="fas fa-gear"></i> Settings</a></li>
+      </ul>
+
+      <div class="admin-sidebar-footer">
+        <button id="adminLogout" class="admin-logout"><i class="fas fa-right-from-bracket"></i> Logout</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-header">
+        <div>
+          <div class="admin-title">System Settings</div>
+          <div class="admin-subtitle">Configure anti-cheat, timer, warnings, and admin maintenance actions.</div>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <h3 style="margin:0 0 0.75rem; font-weight: 900;">Core Toggles</h3>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <label class="admin-card" style="margin:0; cursor:pointer;">
+            <div style="display:flex; justify-content: space-between; align-items:center; gap: 1rem;">
+              <div>
+                <div style="font-weight: 900;">Anti-cheat enabled</div>
+                <div style="color: rgba(226,232,240,0.72); margin-top: 4px;">Enable tab/fullscreen/copy checks.</div>
+              </div>
+              <input id="setAntiCheat" type="checkbox" style="transform: scale(1.2);" />
+            </div>
+          </label>
+
+          <label class="admin-card" style="margin:0; cursor:pointer;">
+            <div style="display:flex; justify-content: space-between; align-items:center; gap: 1rem;">
+              <div>
+                <div style="font-weight: 900;">Timer enabled</div>
+                <div style="color: rgba(226,232,240,0.72); margin-top: 4px;">Auto-submit on timeout.</div>
+              </div>
+              <input id="setTimer" type="checkbox" style="transform: scale(1.2);" />
+            </div>
+          </label>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+          <div class="admin-card" style="margin:0;">
+            <div style="font-weight: 900;">Max warnings</div>
+            <div style="color: rgba(226,232,240,0.72); margin-top: 4px;">After reaching this, quiz auto-submits.</div>
+            <input id="setMaxWarnings" class="admin-input" type="number" min="1" max="10" value="3" style="margin-top: 0.75rem;">
+          </div>
+          <label class="admin-card" style="margin:0; cursor:pointer;">
+            <div style="display:flex; justify-content: space-between; align-items:center; gap: 1rem;">
+              <div>
+                <div style="font-weight: 900;">Default one-attempt rule</div>
+                <div style="color: rgba(226,232,240,0.72); margin-top: 4px;">New quizzes default to one attempt only.</div>
+              </div>
+              <input id="setOneAttemptDefault" type="checkbox" style="transform: scale(1.2);" />
+            </div>
+          </label>
+        </div>
+
+        <div style="display:flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem;">
+          <button id="saveSettings" class="admin-btn"><i class="fas fa-save"></i> Save settings</button>
+          <button id="logoutAll" class="admin-btn secondary"><i class="fas fa-users-slash"></i> Logout all users</button>
+          <button id="resetSystem" class="admin-btn secondary" style="border-color: rgba(239,68,68,0.25);"><i class="fas fa-triangle-exclamation"></i> Reset system data</button>
+        </div>
+
+        <div id="settingsMsg" style="margin-top: 0.75rem; color: rgba(226,232,240,0.72);"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/system-init.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/admin.js"></script>
+  <script>
+    window.Auth.requireRole('INSTRUCTOR');
+
+    const msg = document.getElementById('settingsMsg');
+    async function load() {
+      try {
+          const s = await window.API.getSettings();
+          document.getElementById('setAntiCheat').checked = !!s.antiCheatEnabled;
+          document.getElementById('setTimer').checked = !!s.timerEnabled;
+          document.getElementById('setMaxWarnings').value = s.maxWarnings ?? 3;
+          document.getElementById('setOneAttemptDefault').checked = !!s.oneAttemptDefault;
+      } catch (e) {
+          console.error('Load settings error:', e);
+      }
+    }
+
+    document.getElementById('saveSettings').addEventListener('click', async () => {
+      const antiCheatEnabled = document.getElementById('setAntiCheat').checked;
+      const timerEnabled = document.getElementById('setTimer').checked;
+      const maxWarnings = Math.max(1, Math.min(10, parseInt(document.getElementById('setMaxWarnings').value || '3', 10)));
+      const oneAttemptDefault = document.getElementById('setOneAttemptDefault').checked;
+      
+      try {
+          await window.API.updateSettings({ antiCheatEnabled, timerEnabled, maxWarnings, oneAttemptDefault });
+          msg.textContent = `Saved. (${new Date().toLocaleTimeString()})`;
+      } catch (e) {
+          msg.textContent = 'Error saving settings.';
+      }
+    });
+
+    document.getElementById('logoutAll').addEventListener('click', () => {
+      if (!confirm('Logout all users now?')) return;
+      window.API.logoutUser();
+    });
+
+    document.getElementById('resetSystem').addEventListener('click', async () => {
+      if (!confirm('RESET SYSTEM DATA? This clears quizzes/results/attempts/logs.')) return;
+      alert('Reset feature is disabled for security. Please reset db.json manually.');
+    });
+
+    load();
+  </script>
+</body>
+</html>

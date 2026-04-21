@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitoring | Admin</title>
+  <link rel="stylesheet" href="../css/admin.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .repeated-violation {
+      background: rgba(239, 68, 68, 0.05) !important;
+      border-left: 4px solid var(--danger);
+    }
+  </style>
+</head>
+<body class="admin-shell">
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <div class="badge"><i class="fas fa-shield-halved"></i></div>
+        <div>QuizMaster Admin</div>
+      </div>
+
+      <ul class="admin-nav">
+        <li><a class="admin-link" href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+        <li><a class="admin-link" href="students.html"><i class="fas fa-user-graduate"></i> Students</a></li>
+        <li><a class="admin-link" href="manage-quizzes.html"><i class="fas fa-file-invoice"></i> Quizzes</a></li>
+        <li><a class="admin-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Results</a></li>
+        <li><a class="admin-link" href="monitoring.html"><i class="fas fa-triangle-exclamation"></i> Monitoring</a></li>
+        <li><a class="admin-link" href="announcements.html"><i class="fas fa-bullhorn"></i> Announcements</a></li>
+        <li><a class="admin-link" href="settings.html"><i class="fas fa-gear"></i> Settings</a></li>
+      </ul>
+
+      <div class="admin-sidebar-footer">
+        <button id="adminLogout" class="admin-logout"><i class="fas fa-right-from-bracket"></i> Logout</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-header">
+        <div>
+          <div class="admin-title">Behavior Monitoring System</div>
+          <div class="admin-subtitle">View violations per student, reset warnings, and review auto-submit triggers.</div>
+        </div>
+        <div style="display:flex; gap: 0.75rem; align-items:center; flex-wrap: wrap;">
+          <input id="search" class="admin-input" placeholder="Search student id / name / violation..." style="max-width: 360px;">
+          <button id="clearCheat" class="admin-btn secondary"><i class="fas fa-broom"></i> Clear violation logs</button>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <h3 style="margin:0 0 0.75rem; font-weight: 900;">Violations</h3>
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Quiz</th>
+              <th>Violation</th>
+              <th>Count</th>
+              <th>Severity</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <div class="admin-card" style="margin-top: 1rem;">
+        <h3 style="margin:0 0 0.75rem; font-weight: 900;">Reset warnings (attempt control)</h3>
+        <div style="display:flex; gap: 0.75rem; flex-wrap: wrap;">
+          <input id="resetStudentId" class="admin-input" placeholder="Student ID" style="max-width: 340px;">
+          <button id="resetWarnings" class="admin-btn"><i class="fas fa-rotate"></i> Reset warnings</button>
+          <div id="msg" style="color: rgba(226,232,240,0.72); align-self:center;"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/system-init.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/admin.js"></script>
+  <script src="../js/admin-functions.js"></script>
+  <script>
+    window.Auth.requireRole('INSTRUCTOR');
+
+    const rowsEl = document.getElementById('rows');
+    const searchEl = document.getElementById('search');
+    const msgEl = document.getElementById('msg');
+
+    function formatTime(timestamp) {
+      try {
+        if (!timestamp) return '—';
+        const date = new Date(timestamp);
+        return date.toLocaleString();
+      } catch (e) {
+        return '—';
+      }
+    }
+
+    async function render() {
+      const rowsEl = document.getElementById('rows');
+      if (!rowsEl) return;
+
+      try {
+        const q = (document.getElementById('search')?.value || '').trim().toLowerCase();
+        const allLogs = await window.API.getLogs();
+        
+        if (!allLogs || !Array.isArray(allLogs)) {
+            throw new Error('Invalid log data received');
+        }
+
+        const logs = allLogs.filter(l => l.type === 'VIOLATION').slice().reverse();
+        
+        if (logs.length === 0) {
+          rowsEl.innerHTML = `<tr><td colspan="6" style="padding: 1.25rem; color: rgba(226,232,240,0.72); text-align: center;">No violations recorded.</td></tr>`;
+          return;
+        }
+
+        // Group by student to detect repeated violations
+        const studentViolations = {};
+        logs.forEach(l => {
+            const id = String(l.studentId || l.username || 'unknown');
+            studentViolations[id] = (studentViolations[id] || 0) + 1;
+        });
+
+        const filtered = q ? logs.filter(l => {
+          const hay = `${l.studentId || ''} ${l.username || ''} ${l.studentName || ''} ${l.quizTitle || ''} ${l.action || l.violationType || ''}`.toLowerCase();
+          return hay.includes(q);
+        }) : logs;
+
+        if (filtered.length === 0) {
+          rowsEl.innerHTML = `<tr><td colspan="6" style="padding: 1.25rem; color: rgba(226,232,240,0.72); text-align: center;">No matching violations found.</td></tr>`;
+          return;
+        }
+
+        rowsEl.innerHTML = filtered.map(l => {
+          const sid = String(l.studentId || l.username || 'unknown');
+          const totalRepeats = studentViolations[sid] || 0;
+          const severity = (l.severity || 'low').toUpperCase();
+          const violations = l.violations || 0;
+          const warnClass = violations >= 3 ? 'bad' : (violations >= 1 ? 'warn' : 'ok');
+          const severityClass = severity === 'HIGH' ? 'bad' : (severity === 'MEDIUM' ? 'warn' : 'ok');
+          
+          return `
+            <tr class="${totalRepeats > 3 ? 'repeated-violation' : ''}">
+              <td>
+                <div style="font-weight: 900;">${l.studentName || l.username || 'Unknown'}</div>
+                <div style="color: rgba(226,232,240,0.55); font-size: 0.85rem;">ID: ${l.username || sid}</div>
+                ${totalRepeats > 3 ? `<div class="tag bad" style="font-size: 0.6rem; margin-top: 4px;">REPEATED OFFENDER (${totalRepeats})</div>` : ''}
+              </td>
+              <td>${l.quizTitle || '—'}</td>
+              <td><small>${l.action || l.violationType || '—'}</small></td>
+              <td><span class="tag ${warnClass}">${violations}/3</span></td>
+              <td><span class="tag ${severityClass}">${severity}</span></td>
+              <td style="color: rgba(226,232,240,0.72); font-size: 0.9rem;">${formatTime(l.timestamp)}</td>
+            </tr>
+          `;
+        }).join('');
+      } catch (error) {
+        console.error('[Monitoring] Render Error:', error.message);
+        rowsEl.innerHTML = `<tr><td colspan="6" style="padding: 1.25rem; color: var(--danger); text-align: center;">
+          <i class="fas fa-exclamation-triangle"></i> Failed to load violation logs.
+        </td></tr>`;
+      }
+    }
+
+    if (searchEl) {
+      searchEl.addEventListener('input', render);
+    }
+
+    const clearBtn = document.getElementById('clearCheat');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', async () => {
+        if (!confirm('Clear all violation logs? This action cannot be undone.')) return;
+        try {
+          await window.API.clearLogs();
+          msgEl.textContent = '✓ Violation logs cleared.';
+          msgEl.style.color = '#22c55e';
+          render();
+          setTimeout(() => {
+            msgEl.textContent = '';
+            msgEl.style.color = 'rgba(226,232,240,0.72)';
+          }, 3000);
+        } catch (error) {
+          msgEl.textContent = '✗ Error clearing logs';
+          msgEl.style.color = '#ef4444';
+          console.error(error);
+        }
+      });
+    }
+
+    const resetBtn = document.getElementById('resetWarnings');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', async () => {
+        try {
+          const studentIdInput = document.getElementById('resetStudentId');
+          const sid = (studentIdInput.value || '').trim();
+          
+          if (!sid) {
+            msgEl.textContent = 'Please enter a Student ID';
+            msgEl.style.color = '#ef4444';
+            return;
+          }
+          
+          const users = await window.API.getUsers();
+          const student = users.find(u => u.id === sid || u.userId === sid || u.username === sid);
+          if (!student) {
+            msgEl.textContent = 'Student ID not found';
+            msgEl.style.color = '#ef4444';
+            return;
+          }
+          
+          // Resetting warnings in REST API means finding active attempts and zeroing violations
+          const allAttempts = await window.API.getAttempts();
+          const studentAttempts = allAttempts.filter(a => a.studentId === student.id || a.studentId === student.userId || a.username === student.username);
+          
+          for (const attempt of studentAttempts) {
+              if (attempt.status === 'IN_PROGRESS') {
+                  await window.API.updateAttempt(attempt.id, { violations: 0 });
+              }
+          }
+          
+          msgEl.textContent = `✓ Warnings reset for ${student.firstName} ${student.lastName}`;
+          msgEl.style.color = '#22c55e';
+          
+          studentIdInput.value = '';
+          render();
+          
+          setTimeout(() => {
+            msgEl.textContent = '';
+            msgEl.style.color = 'rgba(226,232,240,0.72)';
+          }, 3000);
+        } catch (error) {
+          msgEl.textContent = 'Error resetting warnings';
+          msgEl.style.color = '#ef4444';
+          console.error(error);
+        }
+      });
+    }
+
+    setInterval(render, 5000);
+    render();
+  </script>
+</body>
+</html>

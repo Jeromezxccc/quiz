@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Administration | QuizGuard</title>
+  <link rel="stylesheet" href="../css/admin.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Centered Modal Styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(10px);
+      z-index: 2000;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .modal-overlay.active {
+      display: flex;
+      opacity: 1;
+    }
+    .modal-card {
+      position: relative;
+      width: 500px;
+      max-width: 100%;
+      background: var(--navy-900);
+      border: 1px solid var(--line);
+      z-index: 2001;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      border-radius: 28px;
+      transform: scale(0.95);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      overflow: hidden;
+    }
+    .modal-overlay.active .modal-card {
+      transform: scale(1);
+    }
+    .modal-header {
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,0.02);
+    }
+    .modal-content {
+      padding: 2rem;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+    .modal-footer {
+      padding: 1.5rem 2rem;
+      border-top: 1px solid var(--line);
+      background: rgba(255,255,255,0.02);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    
+    .profile-avatar {
+      width: 90px;
+      height: 90px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      font-size: 2.25rem;
+      font-weight: 800;
+      margin: 0 auto 1.5rem;
+      box-shadow: 0 10px 20px -5px var(--brand);
+    }
+
+    .profile-info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      margin-top: 1.5rem;
+    }
+    .info-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .info-label { color: var(--muted-2); font-size: 0.85rem; font-weight: 600; text-transform: uppercase; }
+    .info-value { font-weight: 800; color: white; }
+
+    /* Action Table enhancements */
+    .admin-table th { padding: 1.25rem 1rem; }
+    .admin-table td { vertical-align: middle; padding: 1.25rem 1rem; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .status-pill.active { background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); }
+    .status-pill.taking { background: rgba(245, 158, 11, 0.1); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.2); }
+    .status-pill.flagged { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); }
+    
+    .search-bar {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .search-input-wrapper {
+      position: relative;
+      flex: 1;
+    }
+    .search-input-wrapper i {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted-2);
+    }
+    .search-input-wrapper input {
+      padding-left: 2.75rem;
+    }
+    
+    .filter-btn {
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-btn.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: white;
+    }
+  </style>
+</head>
+<body class="admin-shell">
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <div class="badge"><i class="fas fa-shield-halved"></i></div>
+        <div>QuizMaster Admin</div>
+      </div>
+
+      <ul class="admin-nav">
+        <li><a class="admin-link" href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+        <li><a class="admin-link active" href="students.html"><i class="fas fa-user-graduate"></i> Students</a></li>
+        <li><a class="admin-link" href="manage-quizzes.html"><i class="fas fa-file-invoice"></i> Quizzes</a></li>
+        <li><a class="admin-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Results</a></li>
+        <li><a class="admin-link" href="monitoring.html"><i class="fas fa-triangle-exclamation"></i> Monitoring</a></li>
+        <li><a class="admin-link" href="announcements.html"><i class="fas fa-bullhorn"></i> Announcements</a></li>
+        <li><a class="admin-link" href="settings.html"><i class="fas fa-gear"></i> Settings</a></li>
+      </ul>
+
+      <div class="admin-sidebar-footer">
+        <button id="adminLogout" class="admin-logout"><i class="fas fa-right-from-bracket"></i> Logout</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-header">
+        <div>
+          <div class="admin-title">User Administration</div>
+          <div class="admin-subtitle">Manage students, view performance profiles, and reset access data.</div>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+          <button class="admin-btn secondary" onclick="window.refreshData()">
+            <i class="fas fa-sync-alt"></i> Refresh
+          </button>
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <div class="search-input-wrapper">
+          <i class="fas fa-search"></i>
+          <input type="text" id="studentSearch" class="admin-input" placeholder="Search by name, ID or email...">
+          <button type="button" class="search-clear-btn" onclick="document.getElementById('studentSearch').value = ''; document.getElementById('studentSearch').dispatchEvent(new Event('input')); this.style.display = 'none';">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="filter-btn-group">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="active">Taking Quiz</button>
+          <button class="filter-btn" data-filter="flagged">Flagged</button>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Status</th>
+              <th>Latest Activity</th>
+              <th>Violations</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="studentBody">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <!-- Student Profile Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-card" id="modalCard">
+      <div class="modal-header">
+        <h2 style="margin:0; font-weight: 900; letter-spacing: -0.02em;">Student Profile</h2>
+        <button class="admin-btn secondary" style="padding: 0.5rem; border-radius: 12px; width: 40px; height: 40px;" onclick="window.closeModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-content" id="modalContent">
+        <!-- Content populated by JS -->
+      </div>
+      <div class="modal-footer">
+        <button class="admin-btn secondary" onclick="window.resetStudentAction()">
+          <i class="fas fa-rotate"></i> Reset Stats
+        </button>
+        <button class="admin-btn" style="background: var(--danger);" onclick="window.removeStudentAction()">
+          <i class="fas fa-user-xmark"></i> Remove Student
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/system-init.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/admin-functions.js"></script>
+  <script>
+    window.Auth.requireRole('INSTRUCTOR');
+    
+    document.getElementById('adminLogout').addEventListener('click', () => {
+      window.API.logoutUser();
+    });
+
+    let currentFilter = 'all';
+    let searchQuery = '';
+    let selectedUserId = null;
+    let cachedUsers = [];
+
+    /**
+     * Fetch and render users
+     */
+    window.refreshData = async function() {
+      const tbody = document.getElementById('studentBody');
+      if (!tbody) return;
+
+      try {
+        console.log('[Admin] Fetching all users from API...');
+        const allUsers = await window.API.getUsers();
+        
+        if (!allUsers || !Array.isArray(allUsers)) {
+          console.error('Invalid API response:', allUsers);
+          tbody.innerHTML = `<tr><td colspan="5" style="padding: 3rem; text-align:center; color: var(--danger);">Error: Received invalid data format from server.</td></tr>`;
+          return;
+        }
+
+        // We only manage STUDENTS in this view
+        cachedUsers = allUsers.filter(u => String(u.role || '').toUpperCase() === 'STUDENT');
+        console.log(`[Admin] Successfully loaded ${cachedUsers.length} student records.`);
+
+        // Also fetch attempts and logs for dynamic status calculation if fields are missing
+        const allAttempts = await window.API.getAttempts() || [];
+        const allLogs = await window.API.getLogs() || [];
+
+        renderTable(allAttempts, allLogs);
+      } catch (err) {
+        console.error('[Admin] Fetch Failure:', err);
+        tbody.innerHTML = `<tr><td colspan="5" style="padding: 3rem; text-align:center; color: var(--danger);">
+          <i class="fas fa-wifi-slash" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+          Failed to load student data. Ensure JSON Server is running at http://localhost:3000
+        </td></tr>`;
+      }
+    };
+
+    /**
+     * Render the table with filtering
+     */
+    function renderTable(attempts = [], logs = []) {
+      const tbody = document.getElementById('studentBody');
+      tbody.innerHTML = ''; // Clear table before re-rendering
+
+      const filtered = cachedUsers.filter(u => {
+        const name = (u.name || `${u.firstName || ''} ${u.lastName || ''}`).trim();
+        const uid = String(u.userId || u.id || '');
+        const email = (u.email || u.username || '').toLowerCase();
+        
+        const matchesSearch = !searchQuery || 
+          name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          uid.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          email.includes(searchQuery.toLowerCase());
+        
+        if (!matchesSearch) return false;
+
+        // Derive/Get Status
+        // Priority: Object status > IN_PROGRESS attempt > violations count
+        const attempt = attempts.find(a => (String(a.studentId) === uid || a.username === u.username) && a.status === 'IN_PROGRESS');
+        const violations = u.violations ?? logs.filter(l => (String(l.studentId) === uid || l.username === u.username) && l.type === 'VIOLATION').length;
+        
+        let status = u.status || 'Active';
+        if (attempt) status = 'Taking Quiz';
+        else if (violations > 0 || status === 'Flagged') status = 'Flagged';
+
+        if (currentFilter === 'active') return status === 'Taking Quiz';
+        if (currentFilter === 'flagged') return status === 'Flagged' || violations > 0;
+        
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="padding: 3rem; text-align:center; color: var(--muted-2);">No students found matching your criteria.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(u => {
+        const uid = String(u.userId || u.id || '');
+        const attempt = attempts.find(a => (String(a.studentId) === uid || a.username === u.username) && a.status === 'IN_PROGRESS');
+        const violations = u.violations ?? logs.filter(l => (String(l.studentId) === uid || l.username === u.username) && l.type === 'VIOLATION').length;
+        
+        let status = u.status || 'Active';
+        if (attempt) status = 'Taking Quiz';
+        else if (violations > 0 || status === 'Flagged') status = 'Flagged';
+
+        const statusClass = status.toLowerCase().replace(' ', '');
+        const statusPill = `<span class="status-pill ${statusClass === 'takingquiz' ? 'taking' : statusClass}">${status}</span>`;
+        
+        const activity = u.latestActivity || (attempt ? `Started ${attempt.quizTitle}` : 'No recent activity');
+        const studentName = (u.name || `${u.firstName || 'Student'} ${u.lastName || ''}`).trim();
+
+        return `
+          <tr class="animate-fade-in">
+            <td>
+              <div style="font-weight: 900; color: white;">${studentName}</div>
+              <div style="color: var(--muted-2); font-size: 0.8rem;">ID: ${u.username || uid}</div>
+            </td>
+            <td>${statusPill}</td>
+            <td>
+              <div style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                ${activity}
+              </div>
+            </td>
+            <td>
+              <span class="tag ${violations > 0 ? 'bad' : 'ok'}">${violations}</span>
+            </td>
+            <td>
+              <div style="display: flex; gap: 0.5rem;">
+                <button class="admin-btn secondary" style="padding: 0.4rem 0.75rem; font-size: 0.75rem;" onclick="window.viewProfile('${uid}')" title="View Profile">
+                  <i class="fas fa-eye"></i> View
+                </button>
+                <button class="admin-btn secondary" style="padding: 0.4rem 0.75rem; font-size: 0.75rem; border-color: rgba(239,68,68,0.2); color: var(--danger);" onclick="window.removeStudent('${uid}')" title="Remove Student">
+                  <i class="fas fa-trash"></i>
+                </button>
+                <button class="admin-btn secondary" style="padding: 0.4rem 0.75rem; font-size: 0.75rem; color: #f59e0b;" onclick="window.resetStudent('${uid}')" title="Reset Data">
+                  <i class="fas fa-rotate"></i> Reset
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Filter Buttons
+     */
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        window.refreshData(); // Re-fetch and re-render
+      });
+    });
+
+    /**
+     * Search Input
+     */
+    document.getElementById('studentSearch').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      // Debounce render if needed, but for small datasets instant is fine
+      window.refreshData();
+    });
+
+    /**
+     * Action: View Profile
+     */
+    window.viewProfile = async function(userId) {
+      selectedUserId = userId;
+      const content = document.getElementById('modalContent');
+      content.innerHTML = `<div style="text-align:center; padding: 2rem;"><i class="fas fa-spinner fa-spin fa-2x"></i></div>`;
+      
+      document.getElementById('modalOverlay').classList.add('active');
+
+      try {
+        const user = await window.API.getUserById(userId);
+        const allAttempts = await window.API.getAttempts() || [];
+        const allLogs = await window.API.getLogs() || [];
+
+        const uid = String(user.userId || user.id || '');
+        const studentAttempts = allAttempts.filter(a => String(a.studentId) === uid || a.username === user.username);
+        const cheatLogs = allLogs.filter(l => (String(l.studentId) === uid || l.username === user.username) && l.type === 'VIOLATION');
+        
+        const violations = user.violations ?? cheatLogs.length;
+        let status = user.status || 'Active';
+        if (studentAttempts.some(a => a.status === 'IN_PROGRESS')) status = 'Taking Quiz';
+        else if (violations > 0 || status === 'Flagged') status = 'Flagged';
+
+        const name = (user.name || `${user.firstName || ''} ${user.lastName || ''}`).trim();
+        const initials = (user.firstName?.[0] || name[0] || '?').toUpperCase() + (user.lastName?.[0] || '').toUpperCase();
+
+        content.innerHTML = `
+          <div class="profile-avatar">${initials}</div>
+          <h3 style="text-align:center; margin: 0; font-weight: 900; font-size: 1.5rem;">${name}</h3>
+          <div style="text-align:center; color: var(--muted-2); margin-top: 4px;">Student ID: ${user.username || uid}</div>
+
+          <div class="profile-info-grid">
+            <div class="info-item">
+              <span class="info-label">Status</span>
+              <span class="info-value">${status}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Email / Username</span>
+              <span class="info-value">${user.email || user.username || '—'}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Current Violations</span>
+              <span class="info-value" style="color: ${violations > 0 ? 'var(--danger)' : 'var(--ok)'}">${violations}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Total Attempts</span>
+              <span class="info-value">${studentAttempts.length}</span>
+            </div>
+            <div class="info-item" style="border:none;">
+              <span class="info-label">Latest Activity</span>
+              <span class="info-value">${user.latestActivity || (studentAttempts.length ? new Date(studentAttempts[studentAttempts.length-1].startedAt).toLocaleDateString() : 'None')}</span>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        console.error('Modal Load Error:', err);
+        content.innerHTML = `<div style="text-align:center; color: var(--danger); padding: 2rem;">Failed to load profile details.</div>`;
+      }
+    };
+
+    /**
+     * Action: Remove Student
+     */
+    window.removeStudent = async function(id) {
+      if (!confirm('Are you sure you want to permanently delete this student? This will not remove their attempts/results but the user record will be gone.')) return;
+      
+      try {
+        await window.API.request(`/users/${id}`, { method: 'DELETE' });
+        console.log(`[Admin] Removed student: ${id}`);
+        window.refreshData();
+      } catch (err) {
+        alert('Error removing student. Please try again.');
+      }
+    };
+
+    /**
+     * Action: Reset Student
+     */
+    window.resetStudent = async function(id) {
+      if (!confirm('Reset violation count and activity for this student?')) return;
+
+      try {
+        await window.API.updateUser(id, {
+          violations: 0,
+          latestActivity: 'Reset',
+          status: 'Active'
+        });
+        console.log(`[Admin] Reset student stats: ${id}`);
+        window.refreshData();
+      } catch (err) {
+        alert('Error resetting student data.');
+      }
+    };
+
+    /**
+     * Modal Helper Actions
+     */
+    window.closeModal = function() {
+      document.getElementById('modalOverlay').classList.remove('active');
+      selectedUserId = null;
+    };
+
+    window.resetStudentAction = async function() {
+      if (selectedUserId) {
+        await window.resetStudent(selectedUserId);
+        window.viewProfile(selectedUserId); // Refresh modal content
+      }
+    };
+
+    window.removeStudentAction = async function() {
+      if (selectedUserId) {
+        await window.removeStudent(selectedUserId);
+        window.closeModal();
+      }
+    };
+
+    // Close on overlay click
+    document.getElementById('modalOverlay').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('modalOverlay')) window.closeModal();
+    });
+
+    // Manage search clear button visibility
+    const studentSearchInput = document.getElementById('studentSearch');
+    const studentClearBtn = studentSearchInput.nextElementSibling;
+    
+    studentSearchInput.addEventListener('input', () => {
+      if (studentSearchInput.value.length > 0) {
+        studentClearBtn.style.display = 'flex';
+      } else {
+        studentClearBtn.style.display = 'none';
+      }
+    });
+
+    // Initial Load
+    window.refreshData();
+    // Auto-refresh every 10 seconds for real-time feel
+    setInterval(window.refreshData, 10000);
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Announcements | Admin</title>
+  <link rel="stylesheet" href="../css/admin.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-shell">
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <div class="badge"><i class="fas fa-shield-halved"></i></div>
+        <div>QuizMaster Admin</div>
+      </div>
+
+      <ul class="admin-nav">
+        <li><a class="admin-link" href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+        <li><a class="admin-link" href="students.html"><i class="fas fa-user-graduate"></i> Students</a></li>
+        <li><a class="admin-link" href="manage-quizzes.html"><i class="fas fa-file-invoice"></i> Quizzes</a></li>
+        <li><a class="admin-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Results</a></li>
+        <li><a class="admin-link" href="monitoring.html"><i class="fas fa-triangle-exclamation"></i> Monitoring</a></li>
+        <li><a class="admin-link" href="announcements.html"><i class="fas fa-bullhorn"></i> Announcements</a></li>
+        <li><a class="admin-link" href="settings.html"><i class="fas fa-gear"></i> Settings</a></li>
+      </ul>
+
+      <div class="admin-sidebar-footer">
+        <button id="adminLogout" class="admin-logout"><i class="fas fa-right-from-bracket"></i> Logout</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-header">
+        <div>
+          <div class="admin-title">Announcement System</div>
+          <div class="admin-subtitle">Post instructions, schedules, and broadcast messages to students.</div>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <div style="margin-bottom: 1.5rem;">
+          <div style="font-size: 0.95rem; color: rgba(226,232,240,0.7); margin-bottom: 1rem; font-weight: 600; letter-spacing: 0.04em;">CREATE NEW ANNOUNCEMENT</div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+            <div>
+              <label style="font-weight: 700; margin-bottom: 0.6rem; display: block; font-size: 0.95rem;">Announcement Title</label>
+              <input id="annTitle" class="admin-input" placeholder="e.g. Quiz schedule update" style="width: 100%; padding: 0.85rem 1rem; border-radius: 12px;" />
+            </div>
+            <div>
+              <label style="font-weight: 700; margin-bottom: 0.6rem; display: block; font-size: 0.95rem;">Message Content</label>
+              <input id="annMsg" class="admin-input" placeholder="e.g. Math quiz opens at 1:00 PM" style="width: 100%; padding: 0.85rem 1rem; border-radius: 12px;" />
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; gap: 1rem; align-items:center; flex-wrap: wrap;">
+          <button id="annPost" class="admin-btn" style="gap: 0.6rem;">
+            <i class="fas fa-paper-plane"></i> Post announcement
+          </button>
+          <div id="annInfo" style="color: rgba(226,232,240,0.72); font-size: 0.9rem;"></div>
+        </div>
+      </div>
+
+      <div class="admin-card" style="margin-top: 2rem;">
+        <div style="margin-bottom: 1.5rem;">
+          <div style="font-size: 0.95rem; color: rgba(226,232,240,0.7); margin-bottom: 1rem; font-weight: 600; letter-spacing: 0.04em;">RECENT ANNOUNCEMENTS</div>
+          <div class="search-bar">
+            <div class="search-input-wrapper">
+              <i class="fas fa-search"></i>
+              <input type="text" id="annSearch" class="admin-input" placeholder="Search announcements...">
+              <button type="button" class="search-clear-btn" onclick="document.getElementById('annSearch').value = ''; document.getElementById('annSearch').dispatchEvent(new Event('input')); this.style.display = 'none';">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="annList"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/system-init.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/admin.js"></script>
+  <script>
+    window.Auth.requireRole('INSTRUCTOR');
+
+    const titleEl = document.getElementById('annTitle');
+    const msgEl = document.getElementById('annMsg');
+    const infoEl = document.getElementById('annInfo');
+    const listEl = document.getElementById('annList');
+    const searchEl = document.getElementById('annSearch');
+    let allAnnouncements = [];
+
+    async function render(filterText = '') {
+      try {
+          const items = (await window.API.getAnnouncements()).slice().sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+          allAnnouncements = items;
+          
+          const filtered = filterText.trim() === '' ? items : items.filter(a => 
+            (a.title || '').toLowerCase().includes(filterText.toLowerCase()) ||
+            (a.message || '').toLowerCase().includes(filterText.toLowerCase())
+          );
+
+          listEl.innerHTML = (filtered.length > 0 ? filtered : (filterText.trim() !== '' ? [] : items)).map(a => {
+            const createdDate = new Date(a.createdAt);
+            const timeAgo = getTimeAgo(createdDate);
+            return `
+              <div class="announcement-item" style="margin-bottom: 1rem; padding: 1.25rem; background: linear-gradient(135deg, rgba(15,23,42,0.6) 0%, rgba(30,41,59,0.4) 100%); border: 1px solid rgba(59,130,246,0.15); border-radius: 14px; transition: all 0.3s ease;">
+                <div style="display:flex; justify-content: space-between; gap: 1.5rem; align-items: flex-start;">
+                  <div style="flex: 1;">
+                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
+                      <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--brand);"></div>
+                      <div style="font-weight: 700; font-size: 1.1rem; color: #e5e7eb;">${a.title || 'Announcement'}</div>
+                    </div>
+                    <div style="color: rgba(226,232,240,0.8); margin-bottom: 0.75rem; line-height: 1.5;">${a.message || ''}</div>
+                    <div style="color: rgba(226,232,240,0.5); font-size: 0.85rem;">${createdDate.toLocaleString()} <span style="margin-left: 0.5rem;">(${timeAgo})</span></div>
+                  </div>
+                  <button class="admin-btn secondary" data-del="${a.id}" style="padding: 0.6rem 0.75rem; flex-shrink: 0;"><i class="fas fa-trash"></i></button>
+                </div>
+              </div>
+            `;
+          }).join('') || `<div style="color: rgba(226,232,240,0.72); text-align: center; padding: 2rem;">${filterText.trim() !== '' ? 'No matching announcements found.' : 'No announcements yet.'}</div>`;
+
+          listEl.querySelectorAll('[data-del]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const id = btn.getAttribute('data-del');
+              if (!confirm('Delete this announcement?')) return;
+              try {
+                  await window.API.deleteAnnouncement(id);
+                  render(searchEl.value);
+              } catch (e) {
+                  alert('Error deleting announcement.');
+              }
+            });
+          });
+      } catch (e) {
+          console.error('Render announcements error:', e);
+      }
+    }
+
+    function getTimeAgo(date) {
+      const seconds = Math.floor((new Date() - date) / 1000);
+      const minutes = Math.floor(seconds / 60);
+      const hours = Math.floor(minutes / 60);
+      const days = Math.floor(hours / 24);
+      
+      if (seconds < 60) return 'just now';
+      if (minutes < 60) return `${minutes}m ago`;
+      if (hours < 24) return `${hours}h ago`;
+      return `${days}d ago`;
+    }
+
+    // Search input listener
+    if (searchEl) {
+      searchEl.addEventListener('input', (e) => {
+        render(e.target.value);
+      });
+    }
+
+    document.getElementById('annPost').addEventListener('click', async () => {
+      const t = (titleEl.value || '').trim();
+      const m = (msgEl.value || '').trim();
+      if (!t || !m) {
+        infoEl.textContent = 'Title and message are required.';
+        return;
+      }
+      try {
+          await window.API.addAnnouncement({ title: t, message: m });
+          titleEl.value = '';
+          msgEl.value = '';
+          searchEl.value = '';
+          infoEl.textContent = `Posted. (${new Date().toLocaleTimeString()})`;
+          render();
+      } catch (e) {
+          infoEl.textContent = 'Error posting announcement.';
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

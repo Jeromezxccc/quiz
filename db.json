@@ -1,0 +1,912 @@
+{
+  "users": [
+    {
+      "id": "ADM001",
+      "username": "admin",
+      "password": "password123",
+      "role": "ADMIN",
+      "name": "System Admin",
+      "firstName": "System",
+      "lastName": "Admin"
+    },
+    {
+      "username": "kenzy",
+      "password": "kenzy",
+      "role": "STUDENT",
+      "name": "Jerome",
+      "firstName": "Jerome",
+      "lastName": "",
+      "status": "Active",
+      "violations": 0,
+      "latestActivity": "Registered",
+      "registeredAt": "2026-04-19T10:32:31.647Z",
+      "id": "YktJ1qSidu0"
+    },
+    {
+      "username": "kenzyy",
+      "password": "kenzy1",
+      "role": "STUDENT",
+      "name": "kenzy",
+      "firstName": "kenzy",
+      "lastName": "",
+      "status": "Active",
+      "violations": 0,
+      "latestActivity": "Registered",
+      "registeredAt": "2026-04-20T13:25:27.025Z",
+      "id": "mnb0BxRoOPk"
+    },
+    {
+      "username": "03-01-2526-051128",
+      "password": "kenzy123",
+      "role": "STUDENT",
+      "name": "Jerome Cerezo",
+      "firstName": "Jerome",
+      "lastName": "Cerezo",
+      "status": "Active",
+      "violations": 0,
+      "latestActivity": "Registered",
+      "registeredAt": "2026-04-20T13:30:06.844Z",
+      "id": "YjAKsoHxoqs"
+    }
+  ],
+  "quizzes": [
+    {
+      "title": "q",
+      "description": "asd",
+      "category": "General",
+      "timer": 60,
+      "maxWarnings": 5,
+      "oneAttempt": true,
+      "enabled": true,
+      "questions": [
+        {
+          "text": "asd",
+          "type": "mcq",
+          "choices": [
+            "asd",
+            "asd",
+            "asd",
+            "asd"
+          ],
+          "correct": "asd"
+        }
+      ],
+      "id": "GktXgky_qQo"
+    },
+    {
+      "title": "asd",
+      "description": "asd",
+      "category": "General",
+      "timer": 60,
+      "maxWarnings": 3,
+      "oneAttempt": true,
+      "enabled": true,
+      "questions": [
+        {
+          "text": "asd",
+          "type": "mcq",
+          "choices": [
+            "sdsad",
+            "asd",
+            "asdasd",
+            "asdasdas"
+          ],
+          "correct": "sdsad"
+        }
+      ],
+      "id": "OvJclfaXi4s"
+    },
+    {
+      "title": "asd (Copy)",
+      "description": "asd",
+      "category": "General",
+      "timer": 60,
+      "maxWarnings": 3,
+      "oneAttempt": true,
+      "enabled": true,
+      "questions": [
+        {
+          "text": "asd",
+          "type": "mcq",
+          "choices": [
+            "sdsad",
+            "asd",
+            "asdasd",
+            "asdasdas"
+          ],
+          "correct": "sdsad"
+        }
+      ],
+      "id": "X9Px3UT1514"
+    },
+    {
+      "title": "q (Copy)",
+      "description": "asd",
+      "category": "General",
+      "timer": 60,
+      "maxWarnings": 5,
+      "oneAttempt": true,
+      "enabled": true,
+      "questions": [
+        {
+          "text": "asd",
+          "type": "mcq",
+          "choices": [
+            "asd",
+            "asd",
+            "asd",
+            "asd"
+          ],
+          "correct": "asd"
+        }
+      ],
+      "id": "gAXmG0pPQk8"
+    }
+  ],
+  "results": [
+    {
+      "username": "student",
+      "studentId": "STU001",
+      "studentName": "John Doe",
+      "quizId": null,
+      "quizTitle": "asd",
+      "score": 0,
+      "totalItems": 1,
+      "maxScore": 1,
+      "forcedSubmission": true,
+      "date": "2026-04-15",
+      "timestamp": "2026-04-15T16:42:58.933Z",
+      "id": "qnlOia6bpRc"
+    },
+    {
+      "username": "student",
+      "studentId": "STU001",
+      "studentName": "John Doe",
+      "quizId": null,
+      "quizTitle": "asd",
+      "score": 0,
+      "totalItems": 1,
+      "maxScore": 1,
+      "forcedSubmission": true,
+      "date": "2026-04-15",
+      "timestamp": "2026-04-15T16:43:05.673Z",
+      "id": "gyIKJJT80sk"
+    },
+    {
+      "username": "student",
+      "studentId": "STU001",
+      "studentName": "John Doe",
+      "quizId": null,
+      "quizTitle": "asd",
+      "score": 1,
+      "totalItems": 1,
+      "maxScore": 1,
+      "forcedSubmission": false,
+      "date": "2026-04-15",
+      "timestamp": "2026-04-15T16:43:10.258Z",
+      "id": "AlKMqNwLuZE"
+    },
+    {
+      "username": "kenzy",
+      "studentId": "YktJ1qSidu0",
+      "studentName": "Jerome",
+      "quizId": null,
+      "quizTitle": "asd",
+      "score": 1,
+      "totalItems": 1,
+      "maxScore": 1,
+      "forcedSubmission": false,
+      "date": "2026-04-19",
+      "timestamp": "2026-04-19T10:33:25.610Z",
+      "id": "CMaVoZUfVws"
+    },
+    {
+      "username": "kenzy",
+      "studentId": "YktJ1qSidu0",
+      "studentName": "Jerome",
+      "quizId": null,
+      "quizTitle": "asd",
+      "score": 1,
+      "totalItems": 1,
+      "maxScore": 1,
+      "forcedSubmission": false,
+      "date": "2026-04-19",
+      "timestamp": "2026-04-19T10:33:39.667Z",
+      "id": "WtK1DxQGWO0"
+    },
+    {
+      "username": "kenzy",
+      "studentId": "YktJ1qSidu0",
+      "studentName": "Jerome",
+      "quizId": null,
+      "quizTitle": "asd",
+      "score": 0,
+      "totalItems": 1,
+      "maxScore": 1,
+      "forcedSubmission": true,
+      "date": "2026-04-19",
+      "timestamp": "2026-04-19T10:44:07.933Z",
+      "id": "vqSqZS8_ADk"
+    },
+    {
+      "username": "kenzy",
+      "studentId": "YktJ1qSidu0",
+      "studentName": "Jerome",
+      "quizId": null,
+      "quizTitle": "asd",
+      "score": 0,
+      "totalItems": 1,
+      "maxScore": 1,
+      "forcedSubmission": true,
+      "date": "2026-04-19",
+      "timestamp": "2026-04-19T10:44:11.795Z",
+      "id": "NMIzlWStWws"
+    },
+    {
+      "username": "kenzy",
+      "studentId": "YktJ1qSidu0",
+      "studentName": "Jerome",
+      "quizId": null,
+      "quizTitle": "test",
+      "score": 1,
+      "totalItems": 1,
+      "maxScore": 1,
+      "forcedSubmission": false,
+      "date": "2026-04-19",
+      "timestamp": "2026-04-19T10:45:58.850Z",
+      "id": "KSPi2mAaevU"
+    },
+    {
+      "username": "kenzy",
+      "studentId": "YktJ1qSidu0",
+      "studentName": "Jerome",
+      "quizId": null,
+      "quizTitle": "asdasd",
+      "score": 2,
+      "totalItems": 2,
+      "maxScore": 2,
+      "forcedSubmission": false,
+      "date": "2026-04-19",
+      "timestamp": "2026-04-19T10:46:52.953Z",
+      "id": "9B9zNWoQOrI"
+    },
+    {
+      "username": "kenzy",
+      "studentId": "YktJ1qSidu0",
+      "studentName": "Jerome",
+      "quizId": null,
+      "quizTitle": "asdasd (Copy)",
+      "score": 1,
+      "totalItems": 2,
+      "maxScore": 2,
+      "forcedSubmission": false,
+      "date": "2026-04-19",
+      "timestamp": "2026-04-19T10:47:31.125Z",
+      "id": "mYqVT5b9ca0"
+    },
+    {
+      "username": "kenzy",
+      "studentId": "YktJ1qSidu0",
+      "studentName": "Jerome",
+      "quizId": null,
+      "quizTitle": "asdasd (Copy)",
+      "score": 0,
+      "totalItems": 2,
+      "maxScore": 2,
+      "forcedSubmission": true,
+      "date": "2026-04-19",
+      "timestamp": "2026-04-19T10:54:26.060Z",
+      "id": "zGZhAdE_GdU"
+    },
+    {
+      "username": "kenzy",
+      "studentId": "YktJ1qSidu0",
+      "studentName": "Jerome",
+      "quizId": null,
+      "quizTitle": "asdasd (Copy)",
+      "score": 0,
+      "totalItems": 2,
+      "maxScore": 2,
+      "forcedSubmission": true,
+      "date": "2026-04-19",
+      "timestamp": "2026-04-19T10:58:16.888Z",
+      "id": "Ihva1UBA9tE"
+    },
+    {
+      "username": "kenzy",
+      "studentId": "YktJ1qSidu0",
+      "studentName": "Jerome",
+      "quizId": null,
+      "quizTitle": "asdasd (Copy)",
+      "score": 0,
+      "totalItems": 2,
+      "maxScore": 2,
+      "forcedSubmission": true,
+      "date": "2026-04-19",
+      "timestamp": "2026-04-19T10:58:17.450Z",
+      "id": "LJMrgn-VPy0"
+    },
+    {
+      "username": "03-01-2526-051128",
+      "studentId": "YjAKsoHxoqs",
+      "studentName": "Jerome Cerezo",
+      "quizId": "GktXgky_qQo",
+      "quizTitle": "q",
+      "score": 1,
+      "totalItems": 1,
+      "maxScore": 1,
+      "forcedSubmission": false,
+      "date": "2026-04-20",
+      "timestamp": "2026-04-20T13:31:20.263Z",
+      "id": "KTpvHrsbdLk"
+    },
+    {
+      "username": "03-01-2526-051128",
+      "studentId": "YjAKsoHxoqs",
+      "studentName": "Jerome Cerezo",
+      "quizId": "OvJclfaXi4s",
+      "quizTitle": "asd",
+      "score": 0,
+      "totalItems": 1,
+      "maxScore": 1,
+      "forcedSubmission": false,
+      "date": "2026-04-20",
+      "timestamp": "2026-04-20T13:31:55.607Z",
+      "id": "vZKGm0KppQE"
+    },
+    {
+      "username": "03-01-2526-051128",
+      "studentId": "YjAKsoHxoqs",
+      "studentName": "Jerome Cerezo",
+      "quizId": "X9Px3UT1514",
+      "quizTitle": "asd (Copy)",
+      "score": 1,
+      "totalItems": 1,
+      "maxScore": 1,
+      "forcedSubmission": false,
+      "date": "2026-04-20",
+      "timestamp": "2026-04-20T13:32:10.023Z",
+      "id": "pJRjX08qUto"
+    },
+    {
+      "username": "03-01-2526-051128",
+      "studentId": "YjAKsoHxoqs",
+      "studentName": "Jerome Cerezo",
+      "quizId": "gAXmG0pPQk8",
+      "quizTitle": "q (Copy)",
+      "score": 0,
+      "totalItems": 1,
+      "maxScore": 1,
+      "forcedSubmission": true,
+      "date": "2026-04-20",
+      "timestamp": "2026-04-20T13:32:37.447Z",
+      "id": "SLtWGjZNZb0"
+    }
+  ],
+  "logs": [
+    {
+      "studentUsername": "kenzy",
+      "studentId": "YktJ1qSidu0",
+      "studentName": "Jerome",
+      "quizTitle": "asdasd (Copy)",
+      "action": "Tab Switched (Hidden)",
+      "violations": 1,
+      "type": "VIOLATION",
+      "severity": "medium",
+      "timestamp": "2026-04-19T10:52:50.075Z",
+      "id": "ZEpiLpjOFxc"
+    },
+    {
+      "studentId": "YjAKsoHxoqs",
+      "studentName": "Jerome Cerezo",
+      "action": "Started Quiz: q",
+      "type": "ACTIVITY",
+      "timestamp": "2026-04-20T13:31:16.291Z",
+      "id": "FGt2Ptpu1fY"
+    },
+    {
+      "studentId": "YjAKsoHxoqs",
+      "studentName": "Jerome Cerezo",
+      "action": "Finished Quiz: q",
+      "type": "ACTIVITY",
+      "timestamp": "2026-04-20T13:31:20.290Z",
+      "id": "f5hfgn3mdxg"
+    },
+    {
+      "studentId": "YjAKsoHxoqs",
+      "studentName": "Jerome Cerezo",
+      "action": "Started Quiz: asd",
+      "type": "ACTIVITY",
+      "timestamp": "2026-04-20T13:31:49.213Z",
+      "id": "vpmiQdu84v8"
+    },
+    {
+      "studentId": "YjAKsoHxoqs",
+      "studentName": "Jerome Cerezo",
+      "action": "Finished Quiz: asd",
+      "type": "ACTIVITY",
+      "timestamp": "2026-04-20T13:31:55.636Z",
+      "id": "elOX5lp1VAc"
+    },
+    {
+      "studentId": "YjAKsoHxoqs",
+      "studentName": "Jerome Cerezo",
+      "action": "Started Quiz: asd (Copy)",
+      "type": "ACTIVITY",
+      "timestamp": "2026-04-20T13:32:07.096Z",
+      "id": "LpumG9Znu28"
+    },
+    {
+      "studentId": "YjAKsoHxoqs",
+      "studentName": "Jerome Cerezo",
+      "action": "Finished Quiz: asd (Copy)",
+      "type": "ACTIVITY",
+      "timestamp": "2026-04-20T13:32:10.041Z",
+      "id": "36Due5p8DN8"
+    },
+    {
+      "studentId": "YjAKsoHxoqs",
+      "studentName": "Jerome Cerezo",
+      "action": "Started Quiz: q (Copy)",
+      "type": "ACTIVITY",
+      "timestamp": "2026-04-20T13:32:20.277Z",
+      "id": "91sytjd7dIw"
+    },
+    {
+      "studentUsername": "03-01-2526-051128",
+      "studentId": "YjAKsoHxoqs",
+      "studentName": "Jerome Cerezo",
+      "quizTitle": "q (Copy)",
+      "action": "Copy Shortcut Attempted (Ctrl+C)",
+      "violations": 1,
+      "type": "VIOLATION",
+      "severity": "medium",
+      "timestamp": "2026-04-20T13:32:22.230Z",
+      "id": "7TdEGzFQTNw"
+    },
+    {
+      "studentUsername": "03-01-2526-051128",
+      "studentId": "YjAKsoHxoqs",
+      "studentName": "Jerome Cerezo",
+      "quizTitle": "q (Copy)",
+      "action": "Copy Shortcut Attempted (Ctrl+C)",
+      "violations": 2,
+      "type": "VIOLATION",
+      "severity": "medium",
+      "timestamp": "2026-04-20T13:32:25.911Z",
+      "id": "2lzJh3bHzlg"
+    },
+    {
+      "studentUsername": "03-01-2526-051128",
+      "studentId": "YjAKsoHxoqs",
+      "studentName": "Jerome Cerezo",
+      "quizTitle": "q (Copy)",
+      "action": "Copy Shortcut Attempted (Ctrl+C)",
+      "violations": 3,
+      "type": "VIOLATION",
+      "severity": "medium",
+      "timestamp": "2026-04-20T13:32:29.399Z",
+      "id": "D7BmLRBbBIs"
+    },
+    {
+      "studentUsername": "03-01-2526-051128",
+      "studentId": "YjAKsoHxoqs",
+      "studentName": "Jerome Cerezo",
+      "quizTitle": "q (Copy)",
+      "action": "Screenshot Attempted (Print Screen)",
+      "violations": 4,
+      "type": "VIOLATION",
+      "severity": "medium",
+      "timestamp": "2026-04-20T13:32:33.811Z",
+      "id": "wBVMIOt_u2w"
+    },
+    {
+      "studentUsername": "03-01-2526-051128",
+      "studentId": "YjAKsoHxoqs",
+      "studentName": "Jerome Cerezo",
+      "quizTitle": "q (Copy)",
+      "action": "Screenshot Attempt Detected",
+      "violations": 5,
+      "type": "VIOLATION",
+      "severity": "high",
+      "timestamp": "2026-04-20T13:32:33.812Z",
+      "id": "RAHa7UK7C-4"
+    }
+  ],
+  "settings": {
+    "antiCheatEnabled": true,
+    "timerEnabled": true,
+    "maxWarnings": 5,
+    "oneAttemptDefault": true
+  },
+  "attempts": [
+    {
+      "username": "student",
+      "studentId": "STU001",
+      "studentName": "John Doe",
+      "quizTitle": "asd",
+      "quizId": null,
+      "startTime": "2026-04-15T16:15:41.401Z",
+      "startedAt": 1776269741401,
+      "status": "IN_PROGRESS",
+      "violations": 4,
+      "id": "AQlDzxKmQFk"
+    },
+    {
+      "username": "student",
+      "studentId": "STU001",
+      "studentName": "John Doe",
+      "quizTitle": "asd",
+      "quizId": null,
+      "startTime": "2026-04-15T16:15:45.996Z",
+      "startedAt": 1776269745996,
+      "status": "IN_PROGRESS",
+      "violations": 0,
+      "id": "hoU6wTEuGOg"
+    },
+    {
+      "username": "student",
+      "studentId": "STU001",
+      "studentName": "John Doe",
+      "quizTitle": "asd",
+      "quizId": null,
+      "startTime": "2026-04-15T16:15:50.192Z",
+      "startedAt": 1776269750192,
+      "status": "IN_PROGRESS",
+      "violations": 0,
+      "id": "71ry1ut6mjo"
+    },
+    {
+      "username": "student",
+      "studentId": "STU001",
+      "studentName": "John Doe",
+      "quizTitle": "asd",
+      "quizId": null,
+      "startTime": "2026-04-15T16:15:52.702Z",
+      "startedAt": 1776269752702,
+      "status": "IN_PROGRESS",
+      "violations": 0,
+      "id": "nDnPMvG5yF0"
+    },
+    {
+      "username": "student",
+      "studentId": "STU001",
+      "studentName": "John Doe",
+      "quizTitle": "asd",
+      "quizId": null,
+      "startTime": "2026-04-15T16:15:55.846Z",
+      "startedAt": 1776269755846,
+      "status": "IN_PROGRESS",
+      "violations": 0,
+      "id": "DPix0472DPs"
+    },
+    {
+      "username": "student",
+      "studentId": "STU001",
+      "studentName": "John Doe",
+      "quizTitle": "asd",
+      "quizId": null,
+      "startTime": "2026-04-15T16:15:57.755Z",
+      "startedAt": 1776269757755,
+      "status": "IN_PROGRESS",
+      "violations": 0,
+      "id": "pfJ-SeX8D4Q"
+    },
+    {
+      "username": "student",
+      "studentId": "STU001",
+      "studentName": "John Doe",
+      "quizTitle": "asd",
+      "quizId": null,
+      "startTime": "2026-04-15T16:16:13.279Z",
+      "startedAt": 1776269773279,
+      "status": "IN_PROGRESS",
+      "violations": 0,
+      "id": "9w6sKQgH1DM"
+    },
+    {
+      "username": "student",
+      "studentId": "STU001",
+      "studentName": "John Doe",
+      "quizTitle": "asd",
+      "quizId": null,
+      "startTime": "2026-04-15T16:24:56.130Z",
+      "startedAt": 1776270296130,
+      "status": "IN_PROGRESS",
+      "violations": 0,
+      "id": "97frfzYCfls"
+    },
+    {
+      "username": "student",
+      "studentId": "STU001",
+      "studentName": "John Doe",
+      "quizTitle": "asd",
+      "quizId": null,
+      "startTime": "2026-04-15T16:25:08.738Z",
+      "startedAt": 1776270308738,
+      "status": "IN_PROGRESS",
+      "violations": 0,
+      "id": "WffiWbUcLMc"
+    },
+    {
+      "username": "student",
+      "studentId": "STU001",
+      "studentName": "John Doe",
+      "quizTitle": "asd",
+      "quizId": null,
+      "startTime": "2026-04-15T16:25:10.089Z",
+      "startedAt": 1776270310090,
+      "status": "IN_PROGRESS",
+      "violations": 0,
+      "id": "TbD3TsO86I0"
+    },
+    {
+      "username": "student",
+      "studentId": "STU001",
+      "studentName": "John Doe",
+      "quizTitle": "asd",
+      "quizId": null,
+      "startTime": "2026-04-15T16:25:14.650Z",
+      "startedAt": 1776270314650,
+      "status": "IN_PROGRESS",
+      "violations": 0,
+      "id": "FGvx7ZoG5Y4"
+    },
+    {
+      "username": "student",
+      "studentId": "STU001",
+      "studentName": "John Doe",
+      "quizTitle": "asd",
+      "quizId": null,
+      "startTime": "2026-04-15T16:25:16.035Z",
+      "startedAt": 1776270316035,
+      "status": "IN_PROGRESS",
+      "violations": 0,
+      "id": "zclDc_TmW0s"
+    },
+    {
+      "username": "student",
+      "studentId": "STU001",
+      "studentName": "John Doe",
+      "quizTitle": "asd",
+      "quizId": null,
+      "startTime": "2026-04-15T16:25:17.467Z",
+      "startedAt": 1776270317467,
+      "status": "IN_PROGRESS",
+      "violations": 0,
+      "id": "m6XmO2azlZE"
+    },
+    {
+      "username": "student",
+      "studentId": "STU001",
+      "studentName": "John Doe",
+      "quizTitle": "asd",
+      "quizId": null,
+      "startTime": "2026-04-15T16:25:18.985Z",
+      "startedAt": 1776270318985,
+      "status": "IN_PROGRESS",
+      "violations": 0,
+      "id": "6CEcqBdZIIM"
+    },
+    {
+      "username": "student",
+      "studentId": "STU001",
+      "studentName": "John Doe",
+      "quizTitle": "asd",
+      "quizId": null,
+      "startTime": "2026-04-15T16:43:00.705Z",
+      "startedAt": 1776271380705,
+      "status": "FINISHED",
+      "violations": 0,
+      "id": "9wtUjV9Dkh0",
+      "score": 1,
+      "total": 1,
+      "endTime": "2026-04-15T16:43:10.271Z"
+    },
+    {
+      "username": "kenzy",
+      "studentId": "YktJ1qSidu0",
+      "studentName": "Jerome",
+      "quizTitle": "asd",
+      "quizId": null,
+      "startTime": "2026-04-19T10:33:17.361Z",
+      "startedAt": 1776594797361,
+      "status": "FINISHED",
+      "violations": 1,
+      "id": "aTD6KL-4CgM",
+      "score": 1,
+      "total": 1,
+      "endTime": "2026-04-19T10:33:25.620Z"
+    },
+    {
+      "username": "kenzy",
+      "studentId": "YktJ1qSidu0",
+      "studentName": "Jerome",
+      "quizTitle": "asd",
+      "quizId": null,
+      "startTime": "2026-04-19T10:33:34.048Z",
+      "startedAt": 1776594814049,
+      "status": "FINISHED",
+      "violations": 0,
+      "id": "1XCWg-ZLhVY",
+      "score": 1,
+      "total": 1,
+      "endTime": "2026-04-19T10:33:39.678Z"
+    },
+    {
+      "username": "kenzy",
+      "studentId": "YktJ1qSidu0",
+      "studentName": "Jerome",
+      "quizTitle": "asd",
+      "quizId": null,
+      "startTime": "2026-04-19T10:43:47.012Z",
+      "startedAt": 1776595427012,
+      "status": "IN_PROGRESS",
+      "violations": 0,
+      "id": "AGDU98C9z-A"
+    },
+    {
+      "username": "kenzy",
+      "studentId": "YktJ1qSidu0",
+      "studentName": "Jerome",
+      "quizTitle": "asd",
+      "quizId": null,
+      "startTime": "2026-04-19T10:44:10.398Z",
+      "startedAt": 1776595450398,
+      "status": "IN_PROGRESS",
+      "violations": 0,
+      "id": "-p5CPzDPWA0"
+    },
+    {
+      "username": "kenzy",
+      "studentId": "YktJ1qSidu0",
+      "studentName": "Jerome",
+      "quizTitle": "asd",
+      "quizId": null,
+      "startTime": "2026-04-19T10:44:13.459Z",
+      "startedAt": 1776595453459,
+      "status": "IN_PROGRESS",
+      "violations": 0,
+      "id": "pagHqm8ivPE"
+    },
+    {
+      "username": "kenzy",
+      "studentId": "YktJ1qSidu0",
+      "studentName": "Jerome",
+      "quizTitle": "test",
+      "quizId": null,
+      "startTime": "2026-04-19T10:45:54.575Z",
+      "startedAt": 1776595554575,
+      "status": "FINISHED",
+      "violations": 0,
+      "id": "Gg293g0IGeA",
+      "score": 1,
+      "total": 1,
+      "endTime": "2026-04-19T10:45:58.862Z"
+    },
+    {
+      "username": "kenzy",
+      "studentId": "YktJ1qSidu0",
+      "studentName": "Jerome",
+      "quizTitle": "asdasd",
+      "quizId": null,
+      "startTime": "2026-04-19T10:46:30.601Z",
+      "startedAt": 1776595590602,
+      "status": "FINISHED",
+      "violations": 1,
+      "id": "IY2jELqXA_U",
+      "score": 2,
+      "total": 2,
+      "endTime": "2026-04-19T10:46:52.974Z"
+    },
+    {
+      "username": "kenzy",
+      "studentId": "YktJ1qSidu0",
+      "studentName": "Jerome",
+      "quizTitle": "asdasd (Copy)",
+      "quizId": null,
+      "startTime": "2026-04-19T10:47:18.474Z",
+      "startedAt": 1776595638475,
+      "status": "FINISHED",
+      "violations": 0,
+      "id": "m261sPetDtQ",
+      "score": 1,
+      "total": 2,
+      "endTime": "2026-04-19T10:47:31.146Z"
+    },
+    {
+      "username": "kenzy",
+      "studentId": "YktJ1qSidu0",
+      "studentName": "Jerome",
+      "quizTitle": "asdasd (Copy) (Copy)",
+      "quizId": null,
+      "startTime": "2026-04-19T10:56:12.871Z",
+      "startedAt": 1776596172871,
+      "status": "IN_PROGRESS",
+      "violations": 0,
+      "id": "efQVb0kqXow"
+    },
+    {
+      "username": "kenzy",
+      "studentId": "YktJ1qSidu0",
+      "studentName": "Jerome",
+      "quizTitle": "asdasd (Copy)",
+      "quizId": null,
+      "startTime": "2026-04-19T10:58:00.741Z",
+      "startedAt": 1776596280741,
+      "status": "IN_PROGRESS",
+      "violations": 0,
+      "id": "FE_EdfWsRE8"
+    },
+    {
+      "username": "03-01-2526-051128",
+      "studentId": "YjAKsoHxoqs",
+      "studentName": "Jerome Cerezo",
+      "quizTitle": "q",
+      "quizId": "GktXgky_qQo",
+      "startTime": "2026-04-20T13:31:16.307Z",
+      "startedAt": 1776691876307,
+      "status": "FINISHED",
+      "violations": 0,
+      "id": "mTnHjZif6xM",
+      "score": 1,
+      "total": 1,
+      "endTime": "2026-04-20T13:31:20.276Z"
+    },
+    {
+      "username": "03-01-2526-051128",
+      "studentId": "YjAKsoHxoqs",
+      "studentName": "Jerome Cerezo",
+      "quizTitle": "asd",
+      "quizId": "OvJclfaXi4s",
+      "startTime": "2026-04-20T13:31:49.224Z",
+      "startedAt": 1776691909224,
+      "status": "FINISHED",
+      "violations": 0,
+      "id": "jBJtiT-D7xk",
+      "score": 0,
+      "total": 1,
+      "endTime": "2026-04-20T13:31:55.622Z"
+    },
+    {
+      "username": "03-01-2526-051128",
+      "studentId": "YjAKsoHxoqs",
+      "studentName": "Jerome Cerezo",
+      "quizTitle": "q (Copy)",
+      "quizId": "gAXmG0pPQk8",
+      "startTime": "2026-04-20T13:32:20.292Z",
+      "startedAt": 1776691940292,
+      "status": "IN_PROGRESS",
+      "violations": 5,
+      "id": "-MiB1bd144w"
+    }
+  ],
+  "progress": {},
+  "announcements": [
+    {
+      "title": "asd",
+      "message": "asd",
+      "createdAt": 1776269801053,
+      "id": "ajhX6TXxYjs"
+    },
+    {
+      "title": "hi",
+      "message": "hi",
+      "createdAt": 1776594787655,
+      "id": "gNFAVSuFXoE"
+    },
+    {
+      "title": "asd",
+      "message": "asd",
+      "createdAt": 1776597081995,
+      "id": "VmWpP6wp4B8"
+    },
+    {
+      "title": "Hello",
+      "message": "Hello",
+      "createdAt": 1776691969566,
+      "id": "_V3KSs7GJSY"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

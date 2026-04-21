@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - QuizGuard</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .quiz-header {
+            background: rgba(30, 41, 59, 0.95);
+            position: sticky;
+            top: 0;
+            padding: 1rem 2rem;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--primary-color);
+        }
+        .timer-box {
+            background: var(--error-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            font-size: 1.25rem;
+        }
+        .question-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            /* ===== ANTI-CHEAT: Prevent text selection ===== */
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+        .options-list {
+            list-style: none;
+            padding: 0;
+            /* ===== ANTI-CHEAT: Prevent text selection ===== */
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+        .options-list li {
+            margin: 0.5rem 0;
+            padding: 0.75rem;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+            /* ===== ANTI-CHEAT: Prevent text selection ===== */
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+        .options-list li:hover {
+            border-color: var(--primary-color);
+            background: rgba(99, 102, 241, 0.1);
+        }
+        .options-list label {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            margin: 0;
+            /* ===== ANTI-CHEAT: Prevent text selection ===== */
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+        #result-body {
+            display: none;
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+        .big-score {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--success-color);
+            margin: 1rem 0;
+        }
+        /* ===== ANTI-CHEAT: Prevent drag-drop ===== */
+        #questions-container * {
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            -webkit-user-drag: none;
+        }
+        input[type="text"], textarea {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+    </style>
+</head>
+<body>
+    <div id="start-overlay" class="dash-container" style="text-align: center; padding-top: 10vh;">
+        <div class="auth-card glass animate-scale" style="margin: 0 auto;">
+            <h1 id="start-quiz-title">Ready to start?</h1>
+            <p style="margin-bottom: 2rem; color: var(--text-muted);">
+                This quiz has anti-cheat measures enabled. 
+                <br>Exiting fullscreen or switching tabs will be logged.
+            </p>
+            <button id="start-quiz-btn" class="btn btn-primary">Start Quiz & Enter Fullscreen</button>
+        </div>
+    </div>
+
+    <div id="quiz-body" style="display: none;">
+        <header class="quiz-header">
+            <div>
+                <h2 id="quiz-title">Loading Quiz...</h2>
+                <small>Student: <span id="student-name-display"></span></small>
+            </div>
+            <div class="timer-box" id="time-display">--:--</div>
+        </header>
+
+        <div class="dash-container" style="max-width: 800px; padding-top: 2rem;">
+            <form id="quiz-form">
+                <div id="questions-container">
+                    <!-- Questions injected here -->
+                </div>
+                
+                <div style="text-align: right; margin-top: 2rem;">
+                    <button type="submit" class="btn" style="width: auto; padding: 1rem 3rem;">Submit Quiz</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="result-body" class="dash-container">
+        <h2>Quiz Completed!</h2>
+        <p id="final-message">Your answers have been securely submitted.</p>
+        <div class="big-score" id="final-score">-/--</div>
+        <a href="dashboard.html" class="btn" style="width: auto; display: inline-block;">Return to Dashboard</a>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/api.js"></script>
+    <script src="../js/system-init.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/antiCheat.js"></script>
+    <script src="../js/quiz.js"></script>
+    <script>
+        window.Auth.requireRole('STUDENT');
+    </script>
+</body>
+</html>

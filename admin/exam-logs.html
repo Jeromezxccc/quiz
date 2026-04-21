@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Audit Logs | QuizGuard</title>
+  <link rel="stylesheet" href="../css/admin.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .log-container {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .log-card {
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .log-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 0.5rem;
+    }
+
+    .log-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .log-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .log-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+    }
+
+    .violation-entry {
+      background: rgba(239, 68, 68, 0.03);
+      border-left: 3px solid var(--danger);
+      padding: 1rem;
+      border-radius: 0 12px 12px 0;
+      margin-bottom: 0.75rem;
+      transition: background 0.2s;
+    }
+
+    .violation-entry:hover {
+      background: rgba(239, 68, 68, 0.06);
+    }
+
+    .activity-entry {
+      background: rgba(255, 255, 255, 0.02);
+      border-left: 3px solid var(--brand);
+      padding: 0.75rem 1rem;
+      border-radius: 0 12px 12px 0;
+      margin-bottom: 0.6rem;
+      font-size: 0.9rem;
+    }
+
+    .log-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .log-time {
+      font-size: 0.75rem;
+      color: var(--muted-2);
+      font-weight: 700;
+    }
+
+    .log-details {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 1100px) {
+      .log-container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body class="admin-shell">
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <div class="badge"><i class="fas fa-shield-halved"></i></div>
+        <div>QuizMaster Admin</div>
+      </div>
+
+      <ul class="admin-nav">
+        <li><a class="admin-link" href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+        <li><a class="admin-link" href="students.html"><i class="fas fa-user-graduate"></i> Students</a></li>
+        <li><a class="admin-link" href="manage-quizzes.html"><i class="fas fa-file-invoice"></i> Quizzes</a></li>
+        <li><a class="admin-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Results</a></li>
+        <li><a class="admin-link" href="monitoring.html"><i class="fas fa-triangle-exclamation"></i> Monitoring</a></li>
+        <li><a class="admin-link" href="announcements.html"><i class="fas fa-bullhorn"></i> Announcements</a></li>
+        <li><a class="admin-link" href="settings.html"><i class="fas fa-gear"></i> Settings</a></li>
+      </ul>
+
+      <div class="admin-sidebar-footer">
+        <button id="adminLogout" class="admin-logout"><i class="fas fa-right-from-bracket"></i> Logout</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-header">
+        <div>
+          <div class="admin-title">System Audit Logs</div>
+          <div class="admin-subtitle">Comprehensive record of student violations and system-wide activities.</div>
+        </div>
+        <button onclick="clearLogs()" class="admin-btn secondary"
+          style="color: var(--danger); border-color: rgba(239,68,68,0.2);">
+          <i class="fas fa-trash-can"></i> Clear All Logs
+        </button>
+      </div>
+
+      <div class="log-container">
+        <!-- Violation Logs -->
+        <div class="admin-card log-card">
+          <div
+            style="font-weight: 900; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 0.6rem;">
+              <i class="fas fa-triangle-exclamation" style="color: var(--danger);"></i>
+              Critical Violations
+            </div>
+            <span class="tag bad" id="vCount">0 Logs</span>
+          </div>
+          <div class="log-scroll" id="violationsPanel">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Activity Logs -->
+        <div class="admin-card log-card">
+          <div
+            style="font-weight: 900; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 0.6rem;">
+              <i class="fas fa-bolt" style="color: var(--brand);"></i>
+              System Activity
+            </div>
+            <span class="tag ok" id="aCount">0 Logs</span>
+          </div>
+          <div class="log-scroll" id="activityPanel">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/system-init.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/admin-functions.js"></script>
+  <script>
+    window.Auth.requireRole('INSTRUCTOR');
+
+    document.getElementById('adminLogout').addEventListener('click', () => {
+      window.API.logoutUser();
+      window.location.href = '../login.html';
+    });
+
+    window.clearLogs = async function () {
+      if (!confirm('This will permanently delete all logs. Continue?')) return;
+      try {
+        await window.API.clearLogs();
+        render();
+      } catch (e) {
+        alert('Error clearing logs.');
+      }
+    };
+
+    async function render() {
+      try {
+        const allLogs = await window.API.getLogs();
+        const vLogs = allLogs.filter(l => l.type === 'VIOLATION').slice().reverse();
+        const aLogs = allLogs.filter(l => l.type === 'ACTIVITY').slice().reverse().slice(0, 100);
+
+        document.getElementById('vCount').textContent = `${vLogs.length} Logs`;
+        document.getElementById('aCount').textContent = `${aLogs.length} Logs`;
+
+        const vEl = document.getElementById('violationsPanel');
+        vEl.innerHTML = vLogs.map(v => `
+            <div class="violation-entry">
+              <div class="log-meta">
+                <span class="tag bad" style="font-size: 0.65rem; padding: 0.1rem 0.5rem;">${v.action || v.violationType}</span>
+                <span class="log-time">${new Date(v.timestamp).toLocaleString()}</span>
+              </div>
+              <div style="font-weight: 800; margin-bottom: 0.25rem;">${v.studentName || v.username}</div>
+              <div class="log-details">
+                <i class="fas fa-file-invoice"></i> ${v.quizTitle}
+                <span style="margin: 0 0.5rem; opacity: 0.3;">|</span>
+                <i class="fas fa-id-badge"></i> ${v.username || v.studentId}
+              </div>
+              <div style="margin-top: 0.5rem; font-size: 0.75rem; font-weight: 700; color: var(--muted-2);">
+                SEVERITY: <span style="color: ${v.severity === 'high' ? 'var(--danger)' : 'var(--warn)'}">${String(v.severity || 'MEDIUM').toUpperCase()}</span>
+                <span style="margin: 0 0.5rem;">•</span>
+                WARNING: ${v.violations || 0}/3
+              </div>
+            </div>
+          `).join('') || `<div style="text-align: center; padding: 3rem; color: var(--muted-2);">No violations recorded.</div>`;
+
+        const aEl = document.getElementById('activityPanel');
+        aEl.innerHTML = aLogs.map(l => `
+            <div class="activity-entry">
+              <div class="log-meta">
+                <span style="font-weight: 800; color: var(--brand-2); font-size: 0.75rem; text-transform: uppercase;">${l.type}</span>
+                <span class="log-time">${new Date(l.timestamp).toLocaleTimeString()}</span>
+              </div>
+              <div style="color: var(--muted); font-size: 0.85rem;">${l.action} - ${l.studentName || l.username}</div>
+            </div>
+          `).join('') || `<div style="text-align: center; padding: 3rem; color: var(--muted-2);">No system activity.</div>`;
+      } catch (e) {
+        console.error('Render logs error:', e);
+      }
+    }
+
+    render();
+    setInterval(render, 5000);
+  </script>
+</body>
+
+</html>

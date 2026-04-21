@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Result | QuizGuard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="auth-page">
+
+    <div class="auth-card glass animate-scale" style="max-width: 500px;">
+        <div id="statusIcon" style="font-size: 5rem; margin-bottom: 2rem;">
+            <i class="fas fa-check-circle" style="color: var(--success);"></i>
+        </div>
+        <h1 id="statusTitle" class="auth-title">Exam Submitted</h1>
+        <p class="auth-subtitle">Your responses have been securely recorded.</p>
+
+        <div style="background: rgba(0,0,0,0.03); padding: 2rem; border-radius: 20px; margin: 2rem 0;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                <span class="auth-subtitle font-weight: 600;">Score Achieved</span>
+                <span id="scoreDisplay" style="font-weight: 800; color: var(--primary-dark);">0/0</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <span class="auth-subtitle font-weight: 600;">Integrity Flags</span>
+                <span id="violationDisplay" style="font-weight: 800; color: var(--danger);">0</span>
+            </div>
+        </div>
+
+        <div id="terminationNotice" style="display: none; background: #fee2e2; color: #ef4444; padding: 1rem; border-radius: 12px; margin-bottom: 2rem; font-weight: 700; font-size: 0.875rem;">
+            <i class="fas fa-exclamation-triangle"></i>
+            SESSION TERMINATED DUE TO PERSISTENT VIOLATIONS
+        </div>
+
+        <button onclick="window.location.href='dashboard.html'" class="btn btn-primary btn-block">
+            <span>Return to Dashboard</span>
+            <i class="fas fa-home"></i>
+        </button>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/system-init.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        window.Auth.requireRole('STUDENT');
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const status = urlParams.get('status');
+
+        const currentAttempt = JSON.parse(sessionStorage.getItem('qg_current_attempt') || '{}');
+        const score = urlParams.get('score') ?? currentAttempt.score ?? 0;
+        const total = urlParams.get('total') ?? currentAttempt.maxScore ?? 0;
+
+        document.getElementById('scoreDisplay').innerText = `${score} / ${total}`;
+        document.getElementById('violationDisplay').innerText = currentAttempt.violations || 0;
+
+        if (status === 'TERMINATED' || currentAttempt.status === 'TERMINATED') {
+            document.getElementById('statusIcon').innerHTML = '<i class="fas fa-times-circle" style="color: var(--error-color);"></i>';
+            document.getElementById('statusTitle').innerText = 'Attempt Terminated';
+            document.getElementById('statusTitle').style.color = 'var(--error-color)';
+            document.getElementById('terminationNotice').style.display = 'block';
+            document.getElementById('scoreDisplay').innerText = '—';
+        }
+    </script>
+</body>
+</html>

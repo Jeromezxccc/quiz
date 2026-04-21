@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard | QuizMaster System</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/student-dashboard.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="student-dash">
+  <!-- 🟦 Header / Top bar -->
+  <header class="sd-topbar">
+    <div class="sd-topbar-inner">
+      <div class="sd-brand">
+        <div class="sd-logo"><i class="fas fa-graduation-cap"></i></div>
+        <div>
+          <div class="sd-title">QuizMaster System</div>
+          <div class="sd-welcome">Welcome, <strong id="sdStudentName">Student</strong></div>
+        </div>
+      </div>
+      <div class="sd-actions">
+        <div id="sdWarningsTop" class="sd-pill ok"><i class="fas fa-shield-halved"></i> Warnings: 0/3</div>
+        <button id="sdLogout" class="sd-btn secondary"><i class="fas fa-right-from-bracket"></i> Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dash-container" style="padding-top: 1.25rem;">
+    <!-- 📊 Summary cards + progress + last activity -->
+    <section class="sd-stats">
+      <div class="sd-stat">
+        <div class="k"><i class="fas fa-layer-group"></i> Total quizzes</div>
+        <div class="v" id="sdTotal">0</div>
+        <div class="sd-muted" style="font-size: 0.9rem;">Available in your dashboard</div>
+      </div>
+      <div class="sd-stat">
+        <div class="k"><i class="fas fa-pen-to-square"></i> Taken quizzes</div>
+        <div class="v" id="sdTaken">0</div>
+        <div class="sd-muted" style="font-size: 0.9rem;">Already submitted</div>
+      </div>
+      <div class="sd-stat">
+        <div class="k"><i class="fas fa-star"></i> Average score</div>
+        <div class="v" id="sdAvg">0%</div>
+        <div class="sd-muted" style="font-size: 0.9rem;">Based on taken quizzes</div>
+      </div>
+      <div class="sd-stat">
+        <div class="k"><i class="fas fa-clock"></i> Last activity</div>
+        <div class="v" style="font-size: 1.1rem; margin-top: 0.55rem;" id="sdLastActivity">—</div>
+        <div class="sd-muted" style="font-size: 0.9rem;" id="sdProgressText">0% complete</div>
+        <div class="sd-progress"><div id="sdProgressBar"></div></div>
+      </div>
+    </section>
+
+    <section class="sd-grid">
+      <div style="display:flex; flex-direction: column; gap: 1.25rem;">
+        <!-- 🎓 Category cards -->
+        <div class="sd-card">
+          <h3><i class="fas fa-list-check"></i> Quiz Categories</h3>
+          <div class="sd-muted" style="font-size: 0.95rem;">Each quiz shows status, score, and date taken. Taken quizzes are locked.</div>
+          <div id="sdCategoryGrid" class="sd-cat-grid" style="margin-top: 1rem;"></div>
+        </div>
+
+        <!-- 🧾 History -->
+        <div class="sd-card">
+          <h3><i class="fas fa-clock-rotate-left"></i> Quiz History</h3>
+          <div class="sd-muted" style="font-size: 0.95rem;">Latest submissions first.</div>
+          <div style="overflow-x:auto;">
+            <table class="sd-table">
+              <thead>
+                <tr>
+                  <th>Quiz Name</th>
+                  <th>Score</th>
+                  <th>Date Taken</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="sdHistoryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction: column; gap: 1.25rem;">
+        <!-- 🟥 Announcements -->
+        <div class="sd-card">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+            <h3 style="margin: 0;"><i class="fas fa-bullhorn"></i> Announcements</h3>
+            <div id="sdAnnNotification" style="display: none; background: rgba(59,130,246,0.2); border: 1px solid rgba(59,130,246,0.5); color: var(--brand); padding: 0.4rem 0.75rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600;"><i class="fas fa-bell"></i> New</div>
+          </div>
+          <div id="sdAnnouncementsList" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+        </div>
+
+        <!-- 🟫 Profile -->
+        <div class="sd-card">
+          <h3><i class="fas fa-id-card"></i> Profile</h3>
+          <div style="display:flex; flex-direction: column; gap: 0.65rem; margin-top: 0.5rem;">
+            <div style="display:flex; justify-content: space-between; gap: 0.75rem;">
+              <div class="sd-muted">Name</div>
+              <div style="font-weight: 800;" id="sdProfileName">—</div>
+            </div>
+            <div style="display:flex; justify-content: space-between; gap: 0.75rem;">
+              <div class="sd-muted">ID</div>
+              <div style="font-weight: 800;" id="sdProfileId">—</div>
+            </div>
+            <div style="display:flex; justify-content: space-between; gap: 0.75rem;">
+              <div class="sd-muted">Role</div>
+              <div style="font-weight: 800;">Student</div>
+            </div>
+            <div style="display:flex; justify-content: space-between; gap: 0.75rem;">
+              <div class="sd-muted">Violation status</div>
+              <div id="sdWarningsProfile" class="sd-pill ok"><i class="fas fa-shield-halved"></i> Warnings: 0/3</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/system-init.js"></script>
+  <script src="../js/auth.js"></script>
+  <script>
+    window.Auth.requireRole('STUDENT');
+  </script>
+  <script src="../js/studentDashboard.js"></script>
+</body>
+</html>

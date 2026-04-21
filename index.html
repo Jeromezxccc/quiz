@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizGuard | Secure Quiz Monitoring System</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="landing-page">
+  <!-- Header with Logo -->
+  <header class="landing-header">
+    <div class="header-container">
+      <div class="logo-section">
+        <i class="fas fa-shield-alt logo-icon"></i>
+        <span class="logo-text">QuizGuard</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="landing-main">
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-content">
+        <h1 class="hero-title">Welcome to QuizGuard</h1>
+        <p class="hero-subtitle">Secure Quiz Monitoring & Management System</p>
+        <p class="hero-description">
+          Prevent cheating, monitor students in real-time, and manage quizzes efficiently.
+          Advanced anti-cheat detection with comprehensive analytics.
+        </p>
+
+        <button id="role-student" class="btn btn-role btn-student" data-role="student">
+          <i class="fas fa-user-graduate"></i>
+          <span>Click This Button To Direct Login</span>
+        </button>
+      </div>
+
+      <p class="role-note">Select your role to proceed with authentication.</p>
+      </div>
+    </section>
+
+    <!-- Feature Highlights -->
+    <section class="features-section">
+      <div class="features-container">
+        <h2 class="section-title">Why QuizGuard?</h2>
+
+        <div class="features-grid">
+          <!-- Feature 1: Anti-Cheat -->
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-lock"></i>
+            </div>
+            <h3 class="feature-title">Anti-Cheat Detection</h3>
+            <p class="feature-description">
+              Advanced monitoring to detect suspicious activities and ensure exam integrity.
+            </p>
+          </div>
+
+          <!-- Feature 2: Real-Time Monitoring -->
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-chart-line"></i>
+            </div>
+            <h3 class="feature-title">Real-Time Monitoring</h3>
+            <p class="feature-description">
+              Live dashboard showing student progress, activities, and system performance metrics.
+            </p>
+          </div>
+
+          <!-- Feature 3: Quiz Management -->
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-clipboard-list"></i>
+            </div>
+            <h3 class="feature-title">Quiz Management</h3>
+            <p class="feature-description">
+              Easy creation, deployment, and management of quizzes with detailed analytics.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="landing-footer">
+    <p>&copy; 2026 QuizGuard System | Secure Quiz Monitoring Platform</p>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/system-init.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/role.js"></script>
+  <script src="js/landing.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // If already signed in, go straight to the right panel.
+      if (window.Auth && typeof window.Auth.redirectIfLoggedIn === 'function') {
+        window.Auth.redirectIfLoggedIn();
+      }
+    });
+  </script>
+</body>
+
+</html>

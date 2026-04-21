@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Student - QuizGuard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <h2>Student Registration</h2>
+            <p class="subtitle">Create your account to start taking quizzes.</p>
+
+            <div id="form-error" class="error-message"></div>
+
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" placeholder="John Doe" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Student ID / Username</label>
+                    <input type="text" id="username" placeholder="00-00-0000-000000" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm-password">Confirm Password</label>
+                    <input type="password" id="confirm-password" placeholder="••••••••" required>
+                </div>
+
+                <div class="form-group"
+                    style="display: flex; gap: 0.5rem; justify-content: flex-start; align-items: center;">
+                    <input type="checkbox" id="toggle-pw" style="width: auto;">
+                    <label for="toggle-pw" style="margin: 0; cursor: pointer;">Show Password</label>
+                </div>
+
+                <button type="submit" class="btn">Create Account</button>
+
+                <div class="form-footer">
+                    <p>Already have an account? <a href="login.html">Sign In</a></p>
+                    <p style="margin-top: 0.5rem;"><a href="index.html">← Back to home</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/system-init.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            window.Auth.initRegister();
+            window.Auth.bindPasswordToggle();
+            
+            // Sync password toggle with both password fields
+            const toggle = document.getElementById('toggle-pw');
+            const pwFields = [document.getElementById('password'), document.getElementById('confirm-password')];
+            if (toggle) {
+                toggle.addEventListener('change', (e) => {
+                    pwFields.forEach(f => {
+                        if (f) f.type = e.target.checked ? 'text' : 'password';
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assessment Architect | QuizGuard</title>
+  <link rel="stylesheet" href="../css/admin.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .creator-layout {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 2rem;
+      align-items: start;
+    }
+    .question-item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+    .remove-q {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      color: var(--danger);
+      cursor: pointer;
+      opacity: 0.5;
+      transition: opacity 0.2s;
+    }
+    .remove-q:hover { opacity: 1; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .opt-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: rgba(15,23,42,0.35);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.25rem 0.75rem;
+    }
+    .opt-group input[type="radio"] { cursor: pointer; }
+    .opt-group input[type="text"] {
+      background: none;
+      border: none;
+      color: white;
+      padding: 0.6rem 0;
+      width: 100%;
+      outline: none;
+      font-size: 0.9rem;
+    }
+    .sticky-sidebar {
+      position: sticky;
+      top: 2rem;
+    }
+    .type-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1rem;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      width: 100%;
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+    }
+    .type-pill:hover { background: rgba(255,255,255,0.08); }
+    .type-pill i { width: 20px; text-align: center; }
+  </style>
+</head>
+<body class="admin-shell">
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <div class="badge"><i class="fas fa-shield-halved"></i></div>
+        <div>QuizMaster Admin</div>
+      </div>
+
+      <ul class="admin-nav">
+        <li><a class="admin-link" href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+        <li><a class="admin-link" href="students.html"><i class="fas fa-user-graduate"></i> Students</a></li>
+        <li><a class="admin-link active" href="manage-quizzes.html"><i class="fas fa-file-invoice"></i> Quizzes</a></li>
+        <li><a class="admin-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Results</a></li>
+        <li><a class="admin-link" href="monitoring.html"><i class="fas fa-triangle-exclamation"></i> Monitoring</a></li>
+        <li><a class="admin-link" href="announcements.html"><i class="fas fa-bullhorn"></i> Announcements</a></li>
+        <li><a class="admin-link" href="settings.html"><i class="fas fa-gear"></i> Settings</a></li>
+      </ul>
+
+      <div class="admin-sidebar-footer">
+        <button id="adminLogout" class="admin-logout"><i class="fas fa-right-from-bracket"></i> Logout</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-header">
+        <div>
+          <div class="admin-title" id="pageTitle">Assessment Architect</div>
+          <div class="admin-subtitle">Design your assessment with multiple question types and security rules.</div>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+          <a href="manage-quizzes.html" class="admin-btn secondary">Cancel</a>
+          <button form="quizForm" type="submit" class="admin-btn" id="saveBtn">
+            <i class="fas fa-cloud-upload-alt"></i> Deploy Quiz
+          </button>
+        </div>
+      </div>
+
+      <form id="quizForm" class="creator-layout">
+        <div class="questions-zone">
+          <div class="admin-card" style="margin-bottom: 1.5rem;">
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+              <div class="form-group">
+                <label class="k" style="margin-bottom: 0.5rem; display: block; font-size: 0.75rem; color: var(--muted-2); font-weight: 800; text-transform: uppercase;">Quiz Title</label>
+                <input type="text" id="quizTitle" class="admin-input" placeholder="e.g. Midterm Examination in CS101" required>
+              </div>
+              <div class="form-group">
+                <label class="k" style="margin-bottom: 0.5rem; display: block; font-size: 0.75rem; color: var(--muted-2); font-weight: 800; text-transform: uppercase;">Category</label>
+                <div style="display: flex; gap: 0.5rem;">
+                  <select id="quizCategory" class="admin-input" style="flex: 1;">
+                    <option value="General">General</option>
+                  </select>
+                  <button type="button" class="admin-btn secondary" style="padding: 0 0.75rem;" onclick="addCategory()">
+                    <i class="fas fa-plus"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="form-group" style="margin-top: 1rem;">
+              <label class="k" style="margin-bottom: 0.5rem; display: block; font-size: 0.75rem; color: var(--muted-2); font-weight: 800; text-transform: uppercase;">Description (Instructions)</label>
+              <textarea id="quizDesc" class="admin-input" style="height: 80px; resize: none;" placeholder="Provide context or instructions for the students..."></textarea>
+            </div>
+          </div>
+
+          <div id="questionsContainer">
+            <!-- Questions will be injected here -->
+          </div>
+          
+          <button type="button" class="admin-btn secondary" style="width: 100%; border-style: dashed; background: none;" onclick="addQuestion('MC')">
+            <i class="fas fa-plus-circle"></i> Add your first question
+          </button>
+        </div>
+
+        <div class="sticky-sidebar">
+          <div class="admin-card" style="margin-bottom: 1.5rem;">
+            <div style="font-weight: 900; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+              <i class="fas fa-plus"></i> Add Question
+            </div>
+            <button type="button" class="type-pill" onclick="addQuestion('MC')">
+              <i class="fas fa-list-ol"></i> Multiple Choice
+            </button>
+            <button type="button" class="type-pill" onclick="addQuestion('TF')">
+              <i class="fas fa-check-double"></i> True / False
+            </button>
+            <button type="button" class="type-pill" onclick="addQuestion('ID')">
+              <i class="fas fa-pen"></i> Identification
+            </button>
+            <button type="button" class="type-pill" onclick="addQuestion('ES')">
+              <i class="fas fa-align-left"></i> Essay
+            </button>
+          </div>
+
+          <div class="admin-card">
+            <div style="font-weight: 900; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+              <i class="fas fa-shield-halved"></i> Security & Rules
+            </div>
+            <div class="form-group" style="margin-bottom: 1rem;">
+              <label class="k" style="font-size: 0.7rem; color: var(--muted-2); display: block; margin-bottom: 0.4rem;">TIME LIMIT (MINUTES)</label>
+              <input type="number" id="quizLimit" class="admin-input" value="60" min="1">
+            </div>
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+              <label class="k" style="font-size: 0.7rem; color: var(--muted-2); display: block; margin-bottom: 0.4rem;">MAX VIOLATIONS BEFORE LOCK</label>
+              <input type="number" id="quizWarnings" class="admin-input" value="3" min="1" max="10">
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-top: 1px solid var(--line);">
+              <div style="font-size: 0.85rem; font-weight: 700;">One Attempt Only</div>
+              <label class="switch">
+                <input type="checkbox" id="oneAttempt" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0;">
+              <div style="font-size: 0.85rem; font-weight: 700;">Enable Immediately</div>
+              <label class="switch">
+                <input type="checkbox" id="quizEnabled" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/system-init.js"></script>
+  <script src="../js/auth.js"></script>
+  <script>
+    window.Auth.requireRole('INSTRUCTOR');
+    
+    document.getElementById('adminLogout').addEventListener('click', () => {
+      window.API.logoutUser();
+      window.location.href = '../login.html';
+    });
+
+    const container = document.getElementById('questionsContainer');
+    const urlParams = new URLSearchParams(window.location.search);
+    const editId = urlParams.get('edit');
+
+    async function loadCategories() {
+      try {
+        const quizzes = await window.API.getQuizzes();
+        let categories = [...new Set(quizzes.map(q => q.category || 'General'))];
+        if (!categories.includes('General')) categories.push('General');
+        
+        const select = document.getElementById('quizCategory');
+        select.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join('');
+      } catch (e) {
+        console.error('Error loading categories:', e);
+      }
+    }
+
+    // Make addCategory globally accessible for onclick handlers
+    window.addCategory = function() {
+      const name = prompt("Enter new category name:");
+      if (name && name.trim()) {
+        const select = document.getElementById('quizCategory');
+        const opt = document.createElement('option');
+        opt.value = name.trim();
+        opt.textContent = name.trim();
+        select.appendChild(opt);
+        select.value = name.trim();
+      }
+    };
+
+    // Make addQuestion globally accessible for onclick handlers
+    window.addQuestion = function(type, data = null) {
+      const id = Date.now() + Math.random();
+      const div = document.createElement('div');
+      div.className = 'question-item';
+      div.dataset.type = type;
+      div.id = `q-${id}`;
+
+      let content = '';
+      if (type === 'MC') {
+        const options = data?.options || ['', '', '', ''];
+        const correct = data?.correct ?? 0;
+        content = `
+          <div class="tag ok" style="margin-bottom: 1rem;">MULTIPLE CHOICE</div>
+          <textarea class="admin-input q-text" placeholder="Enter question text..." style="margin-bottom: 1rem; height: 60px; resize: none;" required>${data?.text || ''}</textarea>
+          <div class="options-grid">
+            ${options.map((opt, i) => `
+              <div class="opt-group">
+                <input type="radio" name="correct-${id}" value="${i}" ${i === correct ? 'checked' : ''}>
+                <input type="text" class="q-opt" placeholder="Option ${i+1}" value="${opt}" required>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (type === 'TF') {
+        const correct = data?.correct ?? 0;
+        content = `
+          <div class="tag warn" style="margin-bottom: 1rem;">TRUE / FALSE</div>
+          <textarea class="admin-input q-text" placeholder="Enter statement..." style="margin-bottom: 1rem; height: 60px; resize: none;" required>${data?.text || ''}</textarea>
+          <div style="display: flex; gap: 1rem;">
+            <label class="opt-group" style="flex: 1; justify-content: center; cursor: pointer;">
+              <input type="radio" name="correct-${id}" value="0" ${correct == 0 ? 'checked' : ''}> <span style="margin-left: 0.5rem; font-weight: 700;">TRUE</span>
+            </label>
+            <label class="opt-group" style="flex: 1; justify-content: center; cursor: pointer;">
+              <input type="radio" name="correct-${id}" value="1" ${correct == 1 ? 'checked' : ''}> <span style="margin-left: 0.5rem; font-weight: 700;">FALSE</span>
+            </label>
+          </div>
+        `;
+      } else if (type === 'ID') {
+        content = `
+          <div class="tag" style="margin-bottom: 1rem; color: #a7f3d0; border-color: rgba(16,185,129,0.2);">IDENTIFICATION</div>
+          <textarea class="admin-input q-text" placeholder="Enter question..." style="margin-bottom: 1rem; height: 60px; resize: none;" required>${data?.text || ''}</textarea>
+          <input type="text" class="admin-input q-correct-id" placeholder="Enter correct answer (case-insensitive)" value="${data?.correct || ''}" required>
+        `;
+      } else if (type === 'ES') {
+        content = `
+          <div class="tag" style="margin-bottom: 1rem; color: #f3e8ff; border-color: rgba(168,85,247,0.2);">ESSAY</div>
+          <textarea class="admin-input q-text" placeholder="Enter essay prompt..." style="margin-bottom: 1rem; height: 80px; resize: none;" required>${data?.text || ''}</textarea>
+          <div style="font-size: 0.8rem; color: var(--muted-2); font-style: italic;">* Essays require manual instructor grading.</div>
+        `;
+      }
+
+      div.innerHTML = `
+        <i class="fas fa-trash remove-q" onclick="this.parentElement.remove()"></i>
+        ${content}
+      `;
+      container.appendChild(div);
+      div.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // Load existing quiz
+    async function init() {
+      if (editId) {
+        try {
+          const quiz = await window.API.getQuizById(editId);
+          if (quiz) {
+            document.getElementById('pageTitle').textContent = "Edit Assessment";
+            document.getElementById('saveBtn').innerHTML = `<i class="fas fa-save"></i> Update Quiz`;
+            document.getElementById('quizTitle').value = quiz.title;
+            document.getElementById('quizDesc').value = quiz.description || '';
+            document.getElementById('quizLimit').value = quiz.timer || 60;
+            document.getElementById('quizWarnings').value = quiz.maxWarnings || 3;
+            document.getElementById('oneAttempt').checked = quiz.oneAttempt !== false;
+            document.getElementById('quizEnabled').checked = quiz.enabled !== false;
+            
+            // Handle categories
+            await loadCategories();
+            document.getElementById('quizCategory').value = quiz.category || 'General';
+
+            quiz.questions.forEach(q => {
+              let type = q.type === 'mcq' ? 'MC' : q.type === 'truefalse' ? 'TF' : q.type === 'identification' ? 'ID' : 'ES';
+              addQuestion(type, q);
+            });
+          }
+        } catch (e) {
+          console.error('Init error:', e);
+        }
+      } else {
+        await loadCategories();
+        addQuestion('MC');
+      }
+    }
+
+    init();
+
+    document.getElementById('quizForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const questions = [];
+      document.querySelectorAll('.question-item').forEach(item => {
+        const type = item.dataset.type;
+        const text = item.querySelector('.q-text').value.trim();
+        let question = { text };
+
+        if (type === 'MC') {
+          question.type = 'mcq';
+          question.choices = Array.from(item.querySelectorAll('.q-opt')).map(i => i.value.trim()).filter(v => v);
+          const checked = item.querySelector('input[type="radio"]:checked');
+          question.correct = checked ? question.choices[parseInt(checked.value)] : question.choices[0];
+        } else if (type === 'TF') {
+          question.type = 'truefalse';
+          const checked = item.querySelector('input[type="radio"]:checked');
+          question.correct = checked && checked.value === '0' ? 'True' : 'False';
+          question.choices = ['True', 'False'];
+        } else if (type === 'ID') {
+          question.type = 'identification';
+          question.correct = item.querySelector('.q-correct-id').value.trim();
+        } else if (type === 'ES') {
+          question.type = 'essay';
+          question.correct = '';
+        }
+
+        questions.push(question);
+      });
+
+      const quizData = {
+        title: document.getElementById('quizTitle').value.trim(),
+        description: document.getElementById('quizDesc').value.trim(),
+        category: document.getElementById('quizCategory').value,
+        timer: parseInt(document.getElementById('quizLimit').value) || 30,
+        maxWarnings: parseInt(document.getElementById('quizWarnings').value) || 3,
+        oneAttempt: document.getElementById('oneAttempt').checked,
+        enabled: document.getElementById('quizEnabled').checked,
+        questions
+      };
+
+      try {
+        if (editId) quizData.id = editId;
+        await window.API.saveQuiz(quizData);
+        alert(editId ? 'Quiz updated!' : 'Quiz created!');
+        window.location.href = 'manage-quizzes.html';
+      } catch (err) {
+        console.error(err);
+        alert('Error saving quiz.');
+      }
+    });
+  </script>
+</body>
+</html>

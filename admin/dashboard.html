@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instructor Command Center | QuizGuard</title>
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-shell">
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <div class="badge"><i class="fas fa-shield-halved"></i></div>
+        <div>QuizMaster Admin</div>
+      </div>
+
+      <ul class="admin-nav">
+        <li><a class="admin-link" href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+        <li><a class="admin-link" href="students.html"><i class="fas fa-user-graduate"></i> Students</a></li>
+        <li><a class="admin-link" href="manage-quizzes.html"><i class="fas fa-file-invoice"></i> Quizzes</a></li>
+        <li><a class="admin-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Results</a></li>
+        <li><a class="admin-link" href="monitoring.html"><i class="fas fa-triangle-exclamation"></i> Monitoring</a></li>
+        <li><a class="admin-link" href="announcements.html"><i class="fas fa-bullhorn"></i> Announcements</a></li>
+        <li><a class="admin-link" href="settings.html"><i class="fas fa-gear"></i> Settings</a></li>
+      </ul>
+
+      <div class="admin-sidebar-footer">
+        <button id="adminLogout" class="admin-logout"><i class="fas fa-right-from-bracket"></i> Logout</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-header">
+        <div>
+          <div class="admin-title">Control Summary Panel</div>
+          <div class="admin-subtitle">System analytics: students, quizzes, attempts, average score, and active sessions.</div>
+        </div>
+      </div>
+
+      <section class="admin-grid-4" style="margin-bottom: 1rem;">
+        <div class="kpi">
+          <div class="k"><i class="fas fa-user-graduate"></i> Total students</div>
+          <div class="v" id="kStudents">0</div>
+        </div>
+        <div class="kpi">
+          <div class="k"><i class="fas fa-file-invoice"></i> Total quizzes</div>
+          <div class="v" id="kQuizzes">0</div>
+        </div>
+        <div class="kpi">
+          <div class="k"><i class="fas fa-clipboard-check"></i> Total attempts</div>
+          <div class="v" id="kAttempts">0</div>
+        </div>
+        <div class="kpi">
+          <div class="k"><i class="fas fa-star"></i> Average score</div>
+          <div class="v" id="kAvg">0%</div>
+        </div>
+      </section>
+
+      <section class="admin-grid-4" style="margin-bottom: 1rem;">
+        <div class="kpi">
+          <div class="k"><i class="fas fa-signal"></i> Active students</div>
+          <div class="v" id="kActive">0</div>
+        </div>
+        <div class="kpi">
+          <div class="k"><i class="fas fa-bolt"></i> Total violations</div>
+          <div class="v" id="kViolations">0</div>
+        </div>
+        <div class="kpi">
+          <div class="k"><i class="fas fa-lock"></i> Active sessions</div>
+          <div class="v" id="kSessions">0</div>
+        </div>
+        <div class="kpi">
+          <div class="k"><i class="fas fa-triangle-exclamation"></i> Auto-submit triggers</div>
+          <div class="v" id="kAuto">0</div>
+        </div>
+      </section>
+
+      <div class="admin-card" style="margin-top: 1rem;">
+        <div style="display:grid; grid-template-columns: 1.6fr 1fr; gap: 1rem; align-items: start;">
+          <div class="admin-card" style="margin:0; background: rgba(15,23,42,0.35);">
+            <div style="font-weight: 900;">Live attempts</div>
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Quiz</th>
+                  <th>Violations</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="attemptTable"></tbody>
+            </table>
+          </div>
+          <div class="admin-card" style="margin:0; background: rgba(15,23,42,0.35);">
+            <div style="font-weight: 900;">Recent alerts</div>
+            <div id="violationFeed" style="margin-top: 0.75rem;"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/system-init.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/admin.js"></script>
+  <script src="../js/admin-functions.js"></script>
+  <script>
+    window.Auth.requireRole('INSTRUCTOR');
+
+    async function refreshData() {
+      try {
+        const allUsers = await window.API.getUsers();
+        const users = allUsers.filter(u => String(u.role||'').toUpperCase() === 'STUDENT');
+        
+        const quizzes = await window.API.getQuizzes();
+        const attempts = await window.API.getAttempts();
+        const results = await window.API.getResults();
+        const logs = await window.API.getLogs();
+
+        const sessions = attempts.filter(a => a.status === 'IN_PROGRESS');
+        const activeStudentsCount = sessions.length;
+
+        const pct = (s,m) => (!m ? 0 : Math.round((s/m)*100));
+        const pcts = results.map(r => pct(r.score, r.maxScore));
+        const avg = pcts.length ? Math.round(pcts.reduce((a,b)=>a+b,0)/pcts.length) : 0;
+
+        const violationLogs = logs.filter(l => l.type === 'VIOLATION');
+        const autoSubmits = violationLogs.filter(l => String(l.action||'').toUpperCase().includes('AUTO-SUBMIT')).length;
+
+        document.getElementById('kStudents').textContent = String(users.length);
+        document.getElementById('kQuizzes').textContent = String(quizzes.length);
+        document.getElementById('kAttempts').textContent = String(attempts.length);
+        document.getElementById('kAvg').textContent = `${avg}%`;
+        document.getElementById('kActive').textContent = String(activeStudentsCount);
+        document.getElementById('kViolations').textContent = String(violationLogs.length);
+        document.getElementById('kSessions').textContent = String(sessions.length);
+        document.getElementById('kAuto').textContent = String(autoSubmits);
+
+        const tableBody = document.getElementById('attemptTable');
+        tableBody.innerHTML = sessions.slice().reverse().slice(0, 8).map(a => {
+          const sid = String(a.username || a.studentId || 'N/A');
+          const violations = a.violations || 0;
+          const warnClass = violations >= 3 ? 'bad' : (violations >= 1 ? 'warn' : 'ok');
+
+          return `
+            <tr>
+              <td>
+                <div style="font-weight: 900;">${a.studentName || a.username || 'Unknown'}</div>
+                <div style="color: rgba(226,232,240,0.55); font-size: 0.85rem;">ID: ${sid}</div>
+              </td>
+              <td>${a.quizTitle || 'Quiz'}</td>
+              <td><span class="tag ${warnClass}">${violations}/3</span></td>
+              <td><span class="tag warn">IN PROGRESS</span></td>
+            </tr>
+          `;
+        }).join('') || `<tr><td colspan="4" style="padding: 1.25rem; color: rgba(226,232,240,0.72); text-align: center;">No active attempts.</td></tr>`;
+
+        const feed = document.getElementById('violationFeed');
+        const recent = logs.slice().reverse().slice(0, 8);
+        feed.innerHTML = recent.map(v => `
+          <div class="admin-card" style="margin: 0.75rem 0; background: rgba(255,255,255,0.05);">
+            <div style="font-weight: 900;">${v.action || v.violationType || 'Activity'}</div>
+            <div style="color: rgba(226,232,240,0.72); margin-top: 4px;">${v.studentName || v.username} • ${v.quizTitle || 'System'}</div>
+            <div style="margin-top: 6px;">
+              <span class="tag ${v.type === 'VIOLATION' ? 'bad' : 'ok'}">${String(v.type||'INFO').toUpperCase()}</span>
+              <span style="color: rgba(226,232,240,0.55); margin-left: 8px; font-size: 0.85rem;">${new Date(v.timestamp).toLocaleString()}</span>
+            </div>
+          </div>
+        `).join('') || `<div style="color: rgba(226,232,240,0.72);">No alerts yet.</div>`;
+      } catch (e) {
+        console.error('Refresh data error:', e);
+      }
+    }
+
+    setInterval(refreshData, 5000);
+    refreshData();
+  </script>
+</body>
+</html>

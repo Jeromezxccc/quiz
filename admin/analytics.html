@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Results & Analytics | Admin</title>
+  <link rel="stylesheet" href="../css/admin.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-shell">
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <div class="badge"><i class="fas fa-shield-halved"></i></div>
+        <div>QuizMaster Admin</div>
+      </div>
+
+      <ul class="admin-nav">
+        <li><a class="admin-link" href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+        <li><a class="admin-link" href="students.html"><i class="fas fa-user-graduate"></i> Students</a></li>
+        <li><a class="admin-link" href="manage-quizzes.html"><i class="fas fa-file-invoice"></i> Quizzes</a></li>
+        <li><a class="admin-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Results</a></li>
+        <li><a class="admin-link" href="monitoring.html"><i class="fas fa-triangle-exclamation"></i> Monitoring</a></li>
+        <li><a class="admin-link" href="announcements.html"><i class="fas fa-bullhorn"></i> Announcements</a></li>
+        <li><a class="admin-link" href="settings.html"><i class="fas fa-gear"></i> Settings</a></li>
+      </ul>
+
+      <div class="admin-sidebar-footer">
+        <button id="adminLogout" class="admin-logout"><i class="fas fa-right-from-bracket"></i> Logout</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-header">
+        <div>
+          <div class="admin-title">Performance Evaluation System</div>
+          <div class="admin-subtitle">Pass/Fail rate, top performers, lowest scores, and exportable results table.</div>
+        </div>
+        <div style="display:flex; gap: 0.75rem; flex-wrap: wrap; align-items:center;">
+          <input id="filter" class="admin-input" placeholder="Filter by student id / quiz title..." style="max-width: 360px;">
+          <button id="exportCsv" class="admin-btn secondary"><i class="fas fa-file-csv"></i> Export CSV</button>
+        </div>
+      </div>
+
+      <section class="admin-grid-4" style="margin-bottom: 1rem;">
+        <div class="kpi">
+          <div class="k"><i class="fas fa-list-check"></i> Total results</div>
+          <div class="v" id="kTotal">0</div>
+        </div>
+        <div class="kpi">
+          <div class="k"><i class="fas fa-check"></i> Pass rate</div>
+          <div class="v" id="kPass">0%</div>
+        </div>
+        <div class="kpi">
+          <div class="k"><i class="fas fa-trophy"></i> Top score</div>
+          <div class="v" id="kTop">0%</div>
+        </div>
+        <div class="kpi">
+          <div class="k"><i class="fas fa-arrow-down"></i> Lowest score</div>
+          <div class="v" id="kLow">0%</div>
+        </div>
+      </section>
+
+      <div class="admin-card">
+        <h3 style="margin:0 0 0.75rem; font-weight: 900;">Scores table</h3>
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Quiz</th>
+              <th>Score</th>
+              <th>Percent</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="admin-card" style="margin-top: 1rem;">
+        <h3 style="margin:0 0 0.75rem; font-weight: 900;">Top performers / Lowest scores</h3>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="admin-card" style="margin:0; background: rgba(15,23,42,0.35);">
+            <div style="font-weight: 900; margin-bottom: 0.5rem;">Top performers</div>
+            <div id="topList" style="color: rgba(226,232,240,0.78);"></div>
+          </div>
+          <div class="admin-card" style="margin:0; background: rgba(15,23,42,0.35);">
+            <div style="font-weight: 900; margin-bottom: 0.5rem;">Lowest scores</div>
+            <div id="lowList" style="color: rgba(226,232,240,0.78);"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/system-init.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/admin.js"></script>
+  <script>
+    window.Auth.requireRole('INSTRUCTOR');
+
+    const filterEl = document.getElementById('filter');
+    const tbody = document.getElementById('tbody');
+
+    const pct = (score, max) => (!max ? 0 : Math.round((score / max) * 100));
+
+    async function buildRows() {
+      const users = await window.API.getUsers();
+      const quizzes = await window.API.getQuizzes();
+      const allResults = await window.API.getResults();
+      const results = allResults.slice().reverse();
+
+      const q = (filterEl.value || '').trim().toLowerCase();
+      const filtered = q ? results.filter(r => {
+        const u = users.find(x => x.id === r.studentId || x.userId === r.studentId) || {};
+        const z = quizzes.find(x => x.id === r.quizId) || {};
+        const hay = `${r.studentId} ${u.firstName||''} ${u.lastName||''} ${z.title||''}`.toLowerCase();
+        return hay.includes(q);
+      }) : results;
+
+      return { users, quizzes, results: filtered };
+    }
+
+    async function render() {
+      const { users, quizzes, results } = await buildRows();
+      const all = await window.API.getResults();
+
+      const pcts = all.map(r => pct(r.score, r.maxScore));
+      const passRate = pcts.length ? Math.round((pcts.filter(x => x >= 50).length / pcts.length) * 100) : 0;
+      const top = pcts.length ? Math.max(...pcts) : 0;
+      const low = pcts.length ? Math.min(...pcts) : 0;
+
+      document.getElementById('kTotal').textContent = String(all.length);
+      document.getElementById('kPass').textContent = `${passRate}%`;
+      document.getElementById('kTop').textContent = `${top}%`;
+      document.getElementById('kLow').textContent = `${low}%`;
+
+      tbody.innerHTML = results.map(r => {
+        const u = users.find(x => x.id === r.studentId || x.userId === r.studentId) || {};
+        const z = quizzes.find(x => x.id === r.quizId) || {};
+        const p = pct(r.score, r.maxScore);
+        const passed = p >= 50;
+        return `
+          <tr>
+            <td>
+              <div style="font-weight: 900;">${(u.firstName||'') + ' ' + (u.lastName||'')}</div>
+              <div style="color: rgba(226,232,240,0.55); font-size: 0.85rem;">${r.studentId}</div>
+            </td>
+            <td>${z.title || 'Quiz'}</td>
+            <td>${r.score} / ${r.maxScore}</td>
+            <td><span class="tag ${p >= 80 ? 'ok' : (p >= 50 ? 'warn' : 'bad')}">${p}%</span></td>
+            <td><span class="tag ${passed ? 'ok' : 'bad'}">${passed ? 'PASSED' : 'FAILED'}</span></td>
+            <td style="color: rgba(226,232,240,0.72);">${r.date || ''}</td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="6" style="padding: 1.25rem; color: rgba(226,232,240,0.72);">No results yet.</td></tr>`;
+
+      const ranked = all.map(r => {
+        const u = users.find(x => x.id === r.studentId || x.userId === r.studentId) || {};
+        const z = quizzes.find(x => x.id === r.quizId) || {};
+        const p = pct(r.score, r.maxScore);
+        return { ...r, p, name: `${u.firstName||''} ${u.lastName||''}`.trim(), quiz: z.title || 'Quiz' };
+      }).sort((a,b) => b.p - a.p);
+
+      const top3 = ranked.slice(0, 3);
+      const low3 = ranked.slice().sort((a,b) => a.p - b.p).slice(0, 3);
+
+      document.getElementById('topList').innerHTML = top3.map((x,i) => `<div style="padding: 0.45rem 0;"><strong>#${i+1}</strong> ${x.name || x.studentId} — ${x.quiz} — <span class="tag ok">${x.p}%</span></div>`).join('') || '—';
+      document.getElementById('lowList').innerHTML = low3.map((x,i) => `<div style="padding: 0.45rem 0;"><strong>#${i+1}</strong> ${x.name || x.studentId} — ${x.quiz} — <span class="tag bad">${x.p}%</span></div>`).join('') || '—';
+    }
+
+    filterEl.addEventListener('input', render);
+
+    document.getElementById('exportCsv').addEventListener('click', async () => {
+      const { users, quizzes, results } = await buildRows();
+      const header = ['studentId','studentName','quizTitle','score','maxScore','percent','status','date'];
+      const lines = [header.join(',')];
+      results.slice().reverse().forEach(r => {
+        const u = users.find(x => x.id === r.studentId || x.userId === r.studentId) || {};
+        const z = quizzes.find(x => x.id === r.quizId) || {};
+        const p = pct(r.score, r.maxScore);
+        const status = p >= 50 ? 'PASSED' : 'FAILED';
+        const name = `${u.firstName||''} ${u.lastName||''}`.trim();
+        const row = [
+          r.studentId,
+          `"${name.replaceAll('"','""')}"`,
+          `"${String(z.title||'Quiz').replaceAll('"','""')}"`,
+          r.score,
+          r.maxScore,
+          p,
+          status,
+          `"${String(r.date||'').replaceAll('"','""')}"`
+        ];
+        lines.push(row.join(','));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `quiz-results-${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    setInterval(render, 5000);
+    render();
+  </script>
+</body>
+</html>
